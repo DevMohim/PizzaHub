@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/layout/Navbar";
+import AIAssistantWidget from "@/components/assistant/AIAssistantWidget";
 import { CartProvider } from "@/lib/cart-context";
 import "./globals.css";
 
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <MotionProvider>{children}</MotionProvider>
             </div>
 
-            <Toaster position="bottom-right" />
+            <AIAssistantWidget />
+
+            <Toaster position="top-right" />
           </CartProvider>
         </ThemeProvider>
       </body>
