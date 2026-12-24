@@ -31,21 +31,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getMenuItemsByEmail } from "@/lib/api/menuItems";
 import { getOrdersByVendorEmail } from "@/lib/api/orders";
-import type { OrderStatus } from "@/types/order.type";
 
 const FREE_ACTIVE_LIMIT = 3;
-
-const orderStatusStyles: Record<OrderStatus, string> = {
-  pending: "bg-warning/10 text-warning ring-warning/30",
-  accepted: "bg-success/10 text-success ring-success/30",
-  rejected: "bg-destructive/10 text-destructive ring-destructive/30",
-  cancelled: "bg-muted text-muted-foreground ring-border",
-};
 
 const formatDate = (value?: string) =>
   value ? new Date(value).toLocaleDateString() : "—";
@@ -335,7 +328,7 @@ const VendorDashboardPage = async () => {
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1",
-                                orderStatusStyles[order.status],
+                                getOrderStatusStyle(order.status).className,
                               )}
                             >
                               <span
@@ -371,7 +364,7 @@ const VendorDashboardPage = async () => {
                         <span
                           className={cn(
                             "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1",
-                            orderStatusStyles[order.status],
+                            getOrderStatusStyle(order.status).className,
                           )}
                         >
                           {order.status}

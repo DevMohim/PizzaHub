@@ -1,67 +1,94 @@
-'use client'
-import { Button } from '../ui/button';
-import { CookingPot, XCircle } from 'lucide-react';
-import { IOrder } from '@/types/order.type';
-import { updateAcceptedOrder, updateRejectOrder } from '@/lib/actions/orders';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
+"use client";
 
-const ActionBtns = ({order} : {order:IOrder}) => {
-   const router = useRouter()
-   console.log('item id', order?.itemId)
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { CookingPot, Truck, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { IOrder } from "@/types/order.type";
+import {
+  updateAcceptedOrder,
+  updateRejectOrder,
+  updateShippedOrder,
+} from "@/lib/actions/orders";
 
-   const handleOrderApproved = async() => {
-      try {
-         console.log("item id", order?.itemId);
-        await updateAcceptedOrder(order._id);
-        toast.success("Order approved");
-        router.refresh();
-      } catch (error) {
-        console.error("Failed to approve order:", error);
-        toast.error("Failed to approve order");
-      }
-   }
-   const handleOrderReject = async () => {
-     try {
-       await updateRejectOrder(order._id);
-       toast.success("Order rejected");
-       router.refresh();
-     } catch (error) {
-       console.error("Failed to reject order:", error);
-       toast.error("Failed to reject order");
-     }
-   };
-   return (
-     <>
-       <div className="flex items-center gap-2">
-         {order.status !== "accepted" && (
-           <Button
-             type="button"
-             variant="destructive"
-             size="sm"
-             className="cursor-pointer"
-             onClick={handleOrderReject}
-             disabled ={order.status === 'rejected'}
-           >
-             <XCircle aria-hidden="true" />
-             Reject
-           </Button>
-         )}
-         {order.status !== "rejected" && (
-           <Button
-             type="button"
-             size="sm"
-             className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
-             onClick={handleOrderApproved}
-             disabled = {order.status === 'accepted'}
-           >
-             <CookingPot aria-hidden="true" />
-             Approve
-           </Button>
-         )}
-       </div>
-     </>
-   );
+type BusyAction = "accept" | "reject" | "ship" | null;
+
+const ActionBtns = ({ order }: { order: IOrder }) => {
+  const router = useRouter();
+  const [busy, setBusy] = useState<BusyAction>(null);
+
+  const run = async (
+    action: Exclude<BusyAction, null>,
+    request: (id: string) => Promise<unknown>,
+    successMsg: string,
+    fallbackError: string,
+  ) => {
+    setBusy(action);
+    try {
+      await request(order._id);
+      toast.success(successMsg);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : fallbackError);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Pending order → vendor accept / reject
+  if (order.status === "pending") {
+    return (
+      <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          className="cursor-pointer"
+          onClick={() =>
+            run("reject", updateRejectOrder, "Order rejected", "Failed to reject order")
+          }
+          disabled={busy !== null}
+        >
+          <XCircle aria-hidden="true" />
+          {busy === "reject" ? "Rejecting..." : "Reject"}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
+          onClick={() =>
+            run("accept", updateAcceptedOrder, "Order approved", "Failed to approve order")
+          }
+          disabled={busy !== null}
+        >
+          <CookingPot aria-hidden="true" />
+          {busy === "accept" ? "Approving..." : "Approve"}
+        </Button>
+      </div>
+    );
+  }
+
+  // Accepted order → vendor marks it as shipped
+  if (order.status === "accepted") {
+    return (
+      <Button
+        type="button"
+        size="sm"
+        className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
+        onClick={() =>
+          run("ship", updateShippedOrder, "Order marked as shipped", "Failed to mark as shipped")
+        }
+        disabled={busy !== null}
+      >
+        <Truck aria-hidden="true" />
+        {busy === "ship" ? "Shipping..." : "Mark as Shipped"}
+      </Button>
+    );
+  }
+
+  // shipped → delivered (customer's action), rejected, cancelled: nothing to do
+  return null;
 };
 
 export default ActionBtns;

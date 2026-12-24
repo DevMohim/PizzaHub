@@ -6,7 +6,10 @@ import {
   CookingPot,
   MapPin,
   Package,
+  PackageCheck,
   ShoppingBag,
+  Star,
+  Truck,
   Utensils,
   XCircle,
 } from "lucide-react";
@@ -14,37 +17,55 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import CancelOrderBtn from "@/components/customer/CancelOrderBtn";
+import MarkDeliveredBtn from "@/components/customer/MarkDeliveredBtn";
+import ReviewDialog from "@/components/customer/ReviewDialog";
+import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getMyOrders } from "@/lib/api/orders";
-import type { IOrder, OrderStatus } from "@/types/order.type";
-
-const statusStyles: Record<OrderStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: "Pending",
-      className: "bg-warning/10 text-warning ring-warning/30",
-    },
-    accepted: {
-      label: "Accepted",
-      className: "bg-success/10 text-success ring-success/30",
-    },
-    rejected: {
-      label: "Rejected",
-      className: "bg-destructive/10 text-destructive ring-destructive/30",
-    },
-    cancelled: {
-      label: "Cancelled",
-      className: "bg-muted text-muted-foreground ring-border",
-    },
-  };
+import type { IOrder } from "@/types/order.type";
+import type { IReview } from "@/types/review.type";
 
 const formatDate = (value?: string) =>
   value ? new Date(value).toLocaleDateString() : "—";
 
+/** Read-only stars row for an existing review. */
+const ReviewStars = ({ rating }: { rating: number }) => (
+  <div
+    className="flex items-center gap-0.5"
+    aria-label={`Rated ${rating} out of 5 stars`}
+  >
+    {Array.from({ length: 5 }).map((_, index) => (
+      <Star
+        key={index}
+        className={cn(
+          "size-3.5",
+          index < rating
+            ? "fill-warning text-warning"
+            : "text-muted-foreground/30",
+        )}
+        aria-hidden="true"
+      />
+    ))}
+  </div>
+);
+
+const ReviewSummary = ({ review }: { review: IReview }) => (
+  <div className="bg-muted/50 border-border mt-3 space-y-1.5 rounded-lg border p-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <ReviewStars rating={review.rating} />
+      <span className="text-success text-xs font-medium">
+        Your review is live
+      </span>
+    </div>
+    <p className="text-sm">{review.comment}</p>
+  </div>
+);
+
 const OrderCard = ({ order }: { order: IOrder }) => {
-  const status = statusStyles[order.status] ?? statusStyles.pending;
+  const status = getOrderStatusStyle(order.status);
+  const review = order.review ?? null;
 
   return (
     <article className="border-border bg-card flex flex-col gap-4 rounded-xl border p-4 shadow-xs transition-shadow hover:shadow-md sm:flex-row sm:items-stretch sm:gap-5">
@@ -110,6 +131,11 @@ const OrderCard = ({ order }: { order: IOrder }) => {
           </p>
         ) : null}
 
+        {/* Existing review */}
+        {order.status === "delivered" && review ? (
+          <ReviewSummary review={review} />
+        ) : null}
+
         {/* Footer */}
         <div className="border-border mt-auto flex flex-wrap items-end justify-between gap-3 border-t pt-3">
           <span className="text-muted-foreground flex items-center gap-1 text-xs">
@@ -119,6 +145,14 @@ const OrderCard = ({ order }: { order: IOrder }) => {
 
           {/* Cancel শুধু pending order এর জন্য */}
           {order.status === "pending" && <CancelOrderBtn order={order} />}
+
+          {/* Customer shipped order delivered হিসেবে confirm করে */}
+          {order.status === "shipped" && <MarkDeliveredBtn order={order} />}
+
+          {/* Delivered হলে review দেওয়ার option */}
+          {order.status === "delivered" && !review && (
+            <ReviewDialog order={order} />
+          )}
         </div>
       </div>
     </article>
@@ -143,6 +177,8 @@ const MyOrdersPage = async () => {
   const total = orders.length;
   const pending = orders.filter((o) => o.status === "pending").length;
   const accepted = orders.filter((o) => o.status === "accepted").length;
+  const shipped = orders.filter((o) => o.status === "shipped").length;
+  const delivered = orders.filter((o) => o.status === "delivered").length;
   const rejected = orders.filter((o) => o.status === "rejected").length;
   const cancelled = orders.filter((o) => o.status === "cancelled").length;
 
@@ -166,6 +202,18 @@ const MyOrdersPage = async () => {
       tone: "text-success bg-success/10",
     },
     {
+      label: "Shipped",
+      value: shipped,
+      icon: Truck,
+      tone: "text-info bg-info/10",
+    },
+    {
+      label: "Delivered",
+      value: delivered,
+      icon: PackageCheck,
+      tone: "text-primary bg-primary/10",
+    },
+    {
       label: "Rejected",
       value: rejected,
       icon: XCircle,
@@ -182,12 +230,13 @@ const MyOrdersPage = async () => {
         </h1>
         <p className="text-muted-foreground mt-1.5 text-sm">
           Track your pizza orders from request to delivery. You can cancel
-          orders that are still pending.
+          orders that are still pending, confirm delivery once shipped, and
+          review delivered orders.
         </p>
       </div>
 
       {/* Stats */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -225,7 +274,7 @@ const MyOrdersPage = async () => {
             </h2>
             <p className="text-muted-foreground text-sm">
               {total} orders · {pending} pending · {accepted} accepted ·{" "}
-              {rejected} rejected
+              {shipped} shipped · {delivered} delivered · {rejected} rejected
               {cancelled > 0 ? ` · ${cancelled} cancelled` : ""}
             </p>
           </div>

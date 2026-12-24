@@ -1,4 +1,12 @@
-export type OrderStatus = "pending" | "accepted" | "rejected" | "cancelled";
+import type { IReview } from "./review.type";
+
+export type OrderStatus =
+  | "pending"
+  | "accepted"
+  | "shipped"
+  | "delivered"
+  | "rejected"
+  | "cancelled";
 
 export interface IOrder {
   _id: string;
@@ -18,6 +26,10 @@ export interface IOrder {
   createdAt: string; // ISO date string
   updatedAt?: string;
   respondedAt?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
+  /** Customer's review for this order — attached by GET /api/orders/my. */
+  review?: IReview | null;
 }
 
 export interface CreateOrderInput {

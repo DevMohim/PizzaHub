@@ -3,7 +3,7 @@ import type { IOrder, OrderStatus } from "@/types/order.type";
 
 // ---------- Customer ----------
 
-// Customer: নিজের সব order (newest first)
+// Customer: নিজের সব order (newest first), প্রতিটির review সহ
 export const getMyOrders = (token?: string) =>
   apiFetch<IOrder[]>("/api/orders/my", { token });
 

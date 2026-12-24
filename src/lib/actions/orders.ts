@@ -20,6 +20,15 @@ export const cancelOrder = async (id: string) => {
   });
 };
 
+// Customer: shipped order delivered হিসেবে confirm করে
+export const updateDeliveredOrder = async (id: string) => {
+  if (!id) throw new Error("Order id is required.");
+
+  return apiFetch<{ message: string }>(`/api/orders/${id}/deliver`, {
+    method: "PATCH",
+  });
+};
+
 // ---------- Vendor ----------
 
 export const updateAcceptedOrder = async (id: string) => {
@@ -34,6 +43,15 @@ export const updateRejectOrder = async (id: string) => {
   if (!id) throw new Error("Order id is required.");
 
   return apiFetch<{ message: string }>(`/api/orders/${id}/reject`, {
+    method: "PATCH",
+  });
+};
+
+// Vendor: accepted order shipped হিসেবে mark করে
+export const updateShippedOrder = async (id: string) => {
+  if (!id) throw new Error("Order id is required.");
+
+  return apiFetch<{ message: string }>(`/api/orders/${id}/ship`, {
     method: "PATCH",
   });
 };

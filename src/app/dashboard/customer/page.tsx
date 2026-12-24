@@ -27,31 +27,12 @@ import {
   ProgressTrack,
 } from "@/components/ui/progress";
 import StatusCapsule from "@/components/shared/StatusCapsule";
+import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getMyOrders } from "@/lib/api/orders";
-import type { IOrder, OrderStatus } from "@/types/order.type";
-
-const statusStyles: Record<OrderStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: "Pending",
-      className: "bg-warning/10 text-warning ring-warning/30",
-    },
-    accepted: {
-      label: "Approved",
-      className: "bg-success/10 text-success ring-success/30",
-    },
-    rejected: {
-      label: "Rejected",
-      className: "bg-destructive/10 text-destructive ring-destructive/30",
-    },
-    cancelled: {
-      label: "Cancelled",
-      className: "bg-muted text-muted-foreground ring-border",
-    },
-  };
+import type { IOrder } from "@/types/order.type";
 
 const formatDate = (value?: string) =>
   value ? new Date(value).toLocaleDateString() : "—";
@@ -337,7 +318,7 @@ export default async function CustomerOverviewPage() {
 }
 
 const RecentOrderRow = ({ order }: { order: IOrder }) => {
-  const status = statusStyles[order.status] ?? statusStyles.pending;
+  const status = getOrderStatusStyle(order.status);
 
   return (
     <li className="border-border flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:gap-4">

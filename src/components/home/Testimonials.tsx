@@ -2,8 +2,12 @@
 import TestimonialsContent, {
   type Testimonial,
 } from "@/components/TestimonialsContent";
+import { getFeaturedReviews } from "@/lib/api/reviews";
+import type { IFeaturedReview } from "@/types/review.type";
 
-const TESTIMONIALS: Testimonial[] = [
+const MAX_FEATURED_REVIEWS = 6;
+
+const FALLBACK_TESTIMONIALS: Testimonial[] = [
   {
     quote:
       "Ordered a pepperoni for the family on Friday night and it showed up still steaming. The order status updated the whole way, so no guessing when to set the table.",
@@ -54,8 +58,50 @@ const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-const Testimonials = () => {
-  return <TestimonialsContent testimonials={TESTIMONIALS} />;
+const getInitials = (name?: string | null) => {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "PH";
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+};
+
+const toTestimonial = (review: IFeaturedReview, index: number): Testimonial => ({
+  id: review._id,
+  quote: review.comment,
+  name: review.customerName || "PizzaHub Customer",
+  meta: review.itemName
+    ? `Verified order · ${review.itemName}`
+    : "Verified customer",
+  initials: getInitials(review.customerName),
+  avatarUrl: review.customerImage || null,
+  rating: review.rating,
+  avatarClassName:
+    index % 2 === 0
+      ? "bg-primary/15 text-primary"
+      : "bg-accent text-accent-foreground",
+});
+
+/**
+ * Home page testimonials — real customer reviews from delivered orders.
+ * Falls back to the curated set when the database has no reviews yet.
+ */
+const Testimonials = async () => {
+  let testimonials: Testimonial[] = FALLBACK_TESTIMONIALS;
+
+  try {
+    const reviews = await getFeaturedReviews(MAX_FEATURED_REVIEWS);
+    if (Array.isArray(reviews) && reviews.length > 0) {
+      testimonials = reviews
+        .slice(0, MAX_FEATURED_REVIEWS)
+        .map(toTestimonial);
+    }
+  } catch (error) {
+    console.error("Failed to load featured reviews:", error);
+  }
+
+  return <TestimonialsContent testimonials={testimonials} />;
 };
 
 export default Testimonials;

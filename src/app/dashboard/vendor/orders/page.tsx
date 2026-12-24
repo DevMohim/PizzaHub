@@ -4,7 +4,9 @@ import {
   CookingPot,
   Mail,
   Package,
+  PackageCheck,
   ShoppingBag,
+  Truck,
   XCircle,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,31 +21,12 @@ import {
 } from "@/components/ui/table";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import ActionBtns from "@/components/vendor/ActionBtns";
+import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getOrdersByVendorEmail } from "@/lib/api/orders";
-import type { IOrder, OrderStatus } from "@/types/order.type";
-
-const statusStyles: Record<OrderStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: "Pending",
-      className: "bg-warning/10 text-warning ring-warning/30",
-    },
-    accepted: {
-      label: "Accepted",
-      className: "bg-success/10 text-success ring-success/30",
-    },
-    rejected: {
-      label: "Rejected",
-      className: "bg-destructive/10 text-destructive ring-destructive/30",
-    },
-    cancelled: {
-      label: "Cancelled",
-      className: "bg-muted text-muted-foreground ring-border",
-    },
-  };
+import type { IOrder } from "@/types/order.type";
 
 const formatDate = (value?: string) =>
   value
@@ -72,6 +55,8 @@ const OrderPage = async () => {
   const total = myOrders.length;
   const pending = myOrders.filter((o) => o.status === "pending").length;
   const accepted = myOrders.filter((o) => o.status === "accepted").length;
+  const shipped = myOrders.filter((o) => o.status === "shipped").length;
+  const delivered = myOrders.filter((o) => o.status === "delivered").length;
   const rejected = myOrders.filter((o) => o.status === "rejected").length;
 
   const stats = [
@@ -94,6 +79,18 @@ const OrderPage = async () => {
       tone: "text-success bg-success/10",
     },
     {
+      label: "Shipped",
+      value: shipped,
+      icon: Truck,
+      tone: "text-info bg-info/10",
+    },
+    {
+      label: "Delivered",
+      value: delivered,
+      icon: PackageCheck,
+      tone: "text-primary bg-primary/10",
+    },
+    {
       label: "Rejected",
       value: rejected,
       icon: XCircle,
@@ -110,12 +107,13 @@ const OrderPage = async () => {
         </h1>
         <p className="text-muted-foreground mt-1.5 text-sm">
           Review and manage orders placed for your menu items. Accept or reject
-          pending orders.
+          pending orders, then mark accepted orders as shipped once they are
+          ready.
         </p>
       </div>
 
       {/* Stats */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -152,7 +150,7 @@ const OrderPage = async () => {
             </h2>
             <p className="text-muted-foreground text-sm">
               {total} orders · {pending} pending · {accepted} accepted ·{" "}
-              {rejected} rejected
+              {shipped} shipped · {delivered} delivered · {rejected} rejected
             </p>
           </div>
 
@@ -183,8 +181,7 @@ const OrderPage = async () => {
 
             <TableBody>
               {myOrders.map((order) => {
-                const status =
-                  statusStyles[order.status] ?? statusStyles.pending;
+                const status = getOrderStatusStyle(order.status);
                 const customerInitial = (order.customerName ?? "?")
                   .charAt(0)
                   .toUpperCase();
@@ -270,7 +267,7 @@ const OrderPage = async () => {
           {/* Mobile list */}
           <CardContent className="space-y-3 p-4 md:hidden">
             {myOrders.map((order) => {
-              const status = statusStyles[order.status] ?? statusStyles.pending;
+              const status = getOrderStatusStyle(order.status);
               return (
                 <div
                   key={order._id}

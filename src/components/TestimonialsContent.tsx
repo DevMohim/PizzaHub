@@ -5,10 +5,15 @@ import { BadgeCheck, MessageSquareQuote, Star } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
 export type Testimonial = {
+  /** Stable key — reviews use their MongoDB id. */
+  id?: string;
   quote: string;
   name: string;
   meta: string;
   initials: string;
+  avatarUrl?: string | null;
+  /** 1–5 star rating. Defaults to 5 for curated fallback testimonials. */
+  rating?: number;
   avatarClassName: string;
 };
 
@@ -29,21 +34,28 @@ const cardVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
 };
 
-/** Five-star rating row — every testimonial in this curated set is 5★. */
-const Rating = () => (
-  <div
-    className="flex items-center gap-0.5"
-    aria-label="Rated 5 out of 5 stars"
-  >
-    {Array.from({ length: 5 }).map((_, index) => (
-      <Star
-        key={index}
-        className="fill-primary text-primary size-4"
-        aria-hidden="true"
-      />
-    ))}
-  </div>
-);
+/** Star rating row — filled stars match the review's rating (default 5★). */
+const Rating = ({ rating = 5 }: { rating?: number }) => {
+  const rounded = Math.max(0, Math.min(5, Math.round(rating)));
+  return (
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={`Rated ${rounded} out of 5 stars`}
+    >
+      {Array.from({ length: 5 }).map((_, index) => (
+        <Star
+          key={index}
+          className={
+            index < rounded
+              ? "fill-primary text-primary size-4"
+              : "text-muted-foreground/30 size-4"
+          }
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+};
 
 const TestimonialsContent = ({
   testimonials,
@@ -52,6 +64,18 @@ const TestimonialsContent = ({
 }) => {
   const reduce = useReducedMotion();
   const viewport = { once: true, amount: 0.2 } as const;
+
+  // Aggregate chip: real average when testimonials are reviews, else 5.0
+  const hasRealRatings = testimonials.some(
+    (testimonial) => typeof testimonial.rating === "number",
+  );
+  const ratings = testimonials.map((testimonial) => testimonial.rating ?? 5);
+  const averageRating = ratings.length
+    ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length
+    : 5;
+  const ratingCaption = hasRealRatings
+    ? `from ${testimonials.length} verified customer review${testimonials.length === 1 ? "" : "s"}`
+    : "from our first customers";
   const motionProps = {
     initial: reduce ? false : ("hidden" as const),
     whileInView: reduce ? undefined : ("visible" as const),
@@ -99,10 +123,10 @@ const TestimonialsContent = ({
               <Star className="size-5 fill-primary" aria-hidden="true" />
             </span>
             <div className="leading-tight">
-              <p className="font-heading text-xl font-bold">5.0</p>
-              <p className="text-muted-foreground text-xs">
-                from our first customers
+              <p className="font-heading text-xl font-bold">
+                {averageRating.toFixed(1)}
               </p>
+              <p className="text-muted-foreground text-xs">{ratingCaption}</p>
             </div>
           </div>
         </motion.div>
@@ -113,9 +137,9 @@ const TestimonialsContent = ({
           variants={gridVariants}
           {...motionProps}
         >
-          {testimonials.map((testimonial) => (
+          {testimonials.map((testimonial, index) => (
             <motion.figure
-              key={testimonial.name}
+              key={testimonial.id ?? `${testimonial.name}-${index}`}
               variants={cardVariants}
               whileHover={reduce ? undefined : { y: -4 }}
               className="group border-border bg-card hover:border-primary/30 relative flex h-full flex-col overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-200 hover:shadow-lg sm:p-6"
@@ -128,19 +152,31 @@ const TestimonialsContent = ({
                 &ldquo;
               </span>
 
-              <Rating />
+              <Rating rating={testimonial.rating} />
 
               <blockquote className="text-foreground/90 relative mt-4 flex-1 text-sm leading-relaxed">
                 {testimonial.quote}
               </blockquote>
 
               <figcaption className="border-border mt-5 flex items-center gap-3 border-t pt-4">
-                <span
-                  className={`font-heading flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${testimonial.avatarClassName}`}
-                  aria-hidden="true"
-                >
-                  {testimonial.initials}
-                </span>
+                {testimonial.avatarUrl ? (
+                  <span className="size-10 shrink-0 overflow-hidden rounded-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={testimonial.avatarUrl}
+                      alt={testimonial.name}
+                      className="size-full object-cover"
+                      loading="lazy"
+                    />
+                  </span>
+                ) : (
+                  <span
+                    className={`font-heading flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${testimonial.avatarClassName}`}
+                    aria-hidden="true"
+                  >
+                    {testimonial.initials}
+                  </span>
+                )}
 
                 <div className="min-w-0 leading-tight">
                   <p className="font-heading truncate text-sm font-semibold">
