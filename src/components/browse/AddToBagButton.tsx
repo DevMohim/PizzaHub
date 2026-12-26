@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { cn } from "cn";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { StripEmptyObjects } from "better-auth";
 
 interface AddToBagButtonProps {
@@ -42,15 +43,25 @@ interface AddToBagButtonProps {
  * updates immediately.
  */
 const AddToBagButton = ({ item, user }: AddToBagButtonProps) => {
+  const { t } = useLanguage();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
 
   const handleAdd = () => {
     if (user?.role === "vendor" || user?.role === "admin") {
-      toast.error(`${user.role.toUpperCase()} isn't able to save items`);
+      toast.error(
+        t("{role} isn't able to save items", {
+          role: user.role.toUpperCase(),
+        }),
+      );
     } else {
       addItem(item, quantity);
-      toast.success(`${quantity} × ${item.itemName} added to your bag`);
+      toast.success(
+        t("{quantity} × {item} added to your bag", {
+          quantity,
+          item: item.itemName,
+        }),
+      );
       setQuantity(1);
     }
   };
@@ -61,7 +72,7 @@ const AddToBagButton = ({ item, user }: AddToBagButtonProps) => {
       <div className="border-border bg-background flex h-10 shrink-0 items-center gap-1 rounded-lg border px-1">
         <button
           type="button"
-          aria-label="Decrease quantity"
+          aria-label={t("Decrease quantity")}
           onClick={() => setQuantity((current) => Math.max(1, current - 1))}
           className="text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors disabled:opacity-40"
           disabled={quantity <= 1}
@@ -73,7 +84,7 @@ const AddToBagButton = ({ item, user }: AddToBagButtonProps) => {
         </span>
         <button
           type="button"
-          aria-label="Increase quantity"
+          aria-label={t("Increase quantity")}
           onClick={() => setQuantity((current) => Math.min(20, current + 1))}
           className="text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors disabled:opacity-40"
           disabled={quantity >= 20}
@@ -92,7 +103,7 @@ const AddToBagButton = ({ item, user }: AddToBagButtonProps) => {
         )}
       >
         <ShoppingBag aria-hidden="true" />
-        Add to Bag
+        {t("Add to Bag")}
       </button>
     </div>
   );

@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const ROLE_ROOTS = [
   { role: "customer", href: "/dashboard/customer" },
@@ -22,6 +23,7 @@ const normalize = (path: string) => path.replace(/\/+$/, "");
  */
 const BackToDashboard = () => {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const current = normalize(pathname);
 
   const match = ROLE_ROOTS.find(
@@ -48,7 +50,7 @@ const BackToDashboard = () => {
           )}
         >
           <ArrowLeft aria-hidden="true" />
-          Back to dashboard
+          {t("Back to dashboard")}
         </Link>
       ) : null}
     </div>

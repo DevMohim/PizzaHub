@@ -13,12 +13,14 @@ import PaymentsDialog, {
   type OrderFormErrors,
 } from "@/components/customer/PaymentsDialog";
 import { useSession } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface OrderFormProps {
   item: IMenuItem;
 }
 
 const OrderForm = ({ item }: OrderFormProps) => {
+  const { t } = useLanguage();
   const [deliveryDate, setDeliveryDate] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [message, setMessage] = useState("");
@@ -43,18 +45,18 @@ const OrderForm = ({ item }: OrderFormProps) => {
     <section className="border-border bg-card rounded-2xl border p-5 shadow-xs">
       <h2 className="font-heading flex items-center gap-2 text-lg font-semibold">
         <ShoppingBag className="text-primary size-5" aria-hidden="true" />
-        Place an Order
+        {t("Place an Order")}
       </h2>
 
       <div className="mt-4 space-y-4">
         <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
           {/* Quantity: শুধু UI, backend এখনো এক order এ এক item নেয় */}
           <div className="space-y-2">
-            <Label>Quantity</Label>
+            <Label>{t("Quantity")}</Label>
             <div className="border-input flex h-10 w-36 items-center justify-between rounded-lg border px-1">
               <button
                 type="button"
-                aria-label="Decrease quantity"
+                aria-label={t("Decrease quantity")}
                 className="text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               >
@@ -65,7 +67,7 @@ const OrderForm = ({ item }: OrderFormProps) => {
               </span>
               <button
                 type="button"
-                aria-label="Increase quantity"
+                aria-label={t("Increase quantity")}
                 className="text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors"
                 onClick={() => setQuantity((q) => Math.min(20, q + 1))}
               >
@@ -76,7 +78,7 @@ const OrderForm = ({ item }: OrderFormProps) => {
 
           {/* Delivery date */}
           <div className="space-y-2">
-            <Label htmlFor="delivery-date">Delivery Date</Label>
+            <Label htmlFor="delivery-date">{t("Delivery Date")}</Label>
             <Input
               id="delivery-date"
               name="deliveryDate"
@@ -101,11 +103,11 @@ const OrderForm = ({ item }: OrderFormProps) => {
 
           {/* Delivery address */}
           <div className="space-y-2">
-            <Label htmlFor="delivery-address">Delivery Address</Label>
+            <Label htmlFor="delivery-address">{t("Delivery Address")}</Label>
             <Textarea
               id="delivery-address"
               name="deliveryAddress"
-              placeholder="House, road, area, city…"
+              placeholder={t("House, road, area, city…")}
               className={cn(
                 "min-h-20",
                 errors.deliveryAddress &&
@@ -126,15 +128,15 @@ const OrderForm = ({ item }: OrderFormProps) => {
           {/* Optional message */}
           <div className="space-y-2">
             <Label htmlFor="order-message">
-              Message / Special Instructions{" "}
+              {t("Message / Special Instructions")}{" "}
               <span className="text-muted-foreground font-normal">
-                (optional)
+                {t("(optional)")}
               </span>
             </Label>
             <Textarea
               id="order-message"
               name="message"
-              placeholder="Extra spicy, no onions…"
+              placeholder={t("Extra spicy, no onions…")}
               className="min-h-16"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -151,7 +153,7 @@ const OrderForm = ({ item }: OrderFormProps) => {
 
         <div>
           <p className="text-muted-foreground mb-1.5 text-xs">
-            Not ready to order yet? Keep it in your bag.
+            {t("Not ready to order yet? Keep it in your bag.")}
           </p>
           <AddToBagButton
             user={
@@ -177,7 +179,7 @@ const OrderForm = ({ item }: OrderFormProps) => {
             className="mt-0.5 size-3.5 shrink-0"
             aria-hidden="true"
           />
-          You&apos;ll be asked to sign in before your order is placed.
+          {t("You'll be asked to sign in before your order is placed.")}
         </p>
       </div>
     </section>

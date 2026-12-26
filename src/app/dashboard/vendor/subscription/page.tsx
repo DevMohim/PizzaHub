@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "cn";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                          Plan data                                         */
@@ -66,26 +69,31 @@ const SectionHeading = ({
   eyebrow: string;
   title: string;
   subtitle: string;
-}) => (
-  <div className="mx-auto max-w-2xl text-center">
-    <span className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-      <Sparkles className="size-3.5" aria-hidden="true" />
-      {eyebrow}
-    </span>
-    <h1 className="font-heading mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-      {title}
-    </h1>
-    <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-      {subtitle}
-    </p>
-  </div>
-);
+}) => {
+  const { t } = useLanguage();
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <span className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
+        <Sparkles className="size-3.5" aria-hidden="true" />
+        {t(eyebrow)}
+      </span>
+      <h1 className="font-heading mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+        {t(title)}
+      </h1>
+      <p className="text-muted-foreground mt-2 text-sm sm:text-base">
+        {t(subtitle)}
+      </p>
+    </div>
+  );
+};
 
 /* -------------------------------------------------------------------------- */
 /*                              Page                                          */
 /* -------------------------------------------------------------------------- */
 
 const VendorSubscriptionPage = () => {
+  const { t } = useLanguage();
+
   return (
     <div className="w-full px-4 py-8 md:px-6">
       <SectionHeading
@@ -120,7 +128,7 @@ const VendorSubscriptionPage = () => {
                   variant="outline"
                 >
                   <Crown aria-hidden="true" />
-                  Most popular
+                  {t("Most popular")}
                 </Badge>
               </>
             )}
@@ -152,11 +160,11 @@ const VendorSubscriptionPage = () => {
                     {plan.price}
                   </span>
                   <span className="text-muted-foreground mb-1 text-sm">
-                    {plan.period}
+                    {t(plan.period)}
                   </span>
                 </div>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  {plan.description}
+                  {t(plan.description)}
                 </p>
               </div>
 
@@ -168,7 +176,7 @@ const VendorSubscriptionPage = () => {
                       className="text-success mt-0.5 size-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{feature}</span>
+                    <span>{t(feature)}</span>
                   </li>
                 ))}
               </ul>
@@ -182,7 +190,7 @@ const VendorSubscriptionPage = () => {
                     "h-11 w-full bg-(image:--gradient-primary) text-white hover:opacity-90",
                   )}
                 >
-                  {plan.cta}
+                  {t(plan.cta)}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               ) : (
@@ -195,7 +203,7 @@ const VendorSubscriptionPage = () => {
                   )}
                 >
                   <Check aria-hidden="true" />
-                  {plan.cta}
+                  {t(plan.cta)}
                 </button>
               )}
             </CardContent>
@@ -211,7 +219,7 @@ const VendorSubscriptionPage = () => {
               <thead>
                 <tr className="border-b border-border text-left">
                   <th className="text-muted-foreground px-4 py-3 font-medium">
-                    What you get
+                    {t("What you get")}
                   </th>
                   <th className="text-muted-foreground px-4 py-3 text-center font-medium">
                     Free
@@ -233,28 +241,28 @@ const VendorSubscriptionPage = () => {
                     key={row.feature}
                     className="border-b border-border/60 last:border-0"
                   >
-                    <td className="px-4 py-3 font-medium">{row.feature}</td>
+                    <td className="px-4 py-3 font-medium">{t(row.feature)}</td>
                     <td className="px-4 py-3 text-center">
                       {typeof row.free === "boolean" ? (
                         row.free ? (
-                          <Check className="text-success mx-auto size-4" aria-label="Included" />
+                          <Check className="text-success mx-auto size-4" aria-label={t("Included")} />
                         ) : (
-                          <X className="text-muted-foreground mx-auto size-4" aria-label="Not included" />
+                          <X className="text-muted-foreground mx-auto size-4" aria-label={t("Not included")} />
                         )
                       ) : (
-                        <span className="text-muted-foreground">{row.free}</span>
+                        <span className="text-muted-foreground">{t(row.free)}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
                       {typeof row.premium === "boolean" ? (
                         row.premium ? (
-                          <Check className="text-success mx-auto size-4" aria-label="Included" />
+                          <Check className="text-success mx-auto size-4" aria-label={t("Included")} />
                         ) : (
-                          <X className="text-muted-foreground mx-auto size-4" aria-label="Not included" />
+                          <X className="text-muted-foreground mx-auto size-4" aria-label={t("Not included")} />
                         )
                       ) : (
                         <span className="font-heading text-primary font-semibold">
-                          {row.premium}
+                          {t(row.premium)}
                         </span>
                       )}
                     </td>
@@ -269,8 +277,7 @@ const VendorSubscriptionPage = () => {
       {/* Footnote */}
       <p className="text-muted-foreground mx-auto mt-6 flex max-w-2xl items-center justify-center gap-1.5 text-center text-xs">
         <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />
-        Cancel any time. Premium is billed monthly and can be cancelled whenever
-        you like.
+        {t("Cancel any time. Premium is billed monthly and can be cancelled whenever you like.")}
       </p>
     </div>
   );

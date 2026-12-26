@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, Home, UtensilsCrossed } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export default function NotFound() {
+  const { t } = useLanguage();
+
   return (
     <main className="bg-(image:--gradient-warm) relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-16">
       {/* Background decoration */}
@@ -74,14 +79,15 @@ export default function NotFound() {
         </div>
 
         <p className="text-primary font-heading text-sm font-semibold tracking-widest uppercase">
-          Error 404
+          {t("Error 404")}
         </p>
         <h1 className="font-heading mt-2 text-4xl font-bold sm:text-5xl">
-          Oops! This slice is missing
+          {t("Oops! This slice is missing")}
         </h1>
         <p className="text-muted-foreground mx-auto mt-4 max-w-md text-sm sm:text-base">
-          The page you are looking for may have been moved, removed, or never
-          existed. Let&apos;s get you back to something delicious.
+          {t(
+            "The page you are looking for may have been moved, removed, or never existed. Let's get you back to something delicious.",
+          )}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -93,7 +99,7 @@ export default function NotFound() {
             )}
           >
             <Home aria-hidden="true" />
-            Back to Home
+            {t("Back to Home")}
           </Link>
           <Link
             href="/browse-menu"
@@ -103,7 +109,7 @@ export default function NotFound() {
             )}
           >
             <UtensilsCrossed aria-hidden="true" />
-            Browse Menu
+            {t("Browse Menu")}
           </Link>
         </div>
 
@@ -112,7 +118,7 @@ export default function NotFound() {
           className="text-muted-foreground hover:text-primary mt-6 inline-flex items-center gap-1.5 text-sm transition-colors"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Go back
+          {t("Go back")}
         </Link>
       </div>
     </main>

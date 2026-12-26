@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import T from "@/components/i18n/T";
 
 export const metadata: Metadata = {
   title: "Payment Successful | PizzaHub",
@@ -32,18 +33,21 @@ const SuccessPage = () => {
           {/* Copy */}
           <div className="flex flex-col items-center gap-3">
             <span className="bg-success/10 text-success inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1 ring-success/30">
-              Payment confirmed
+              <T k="Payment confirmed" />
             </span>
             <h1 className="font-heading text-3xl font-bold text-foreground sm:text-4xl">
-              Payment{" "}
-              <span className="gradient-text">successful</span>!
+              <T k="Payment" />{" "}
+              <span className="gradient-text">
+                <T k="successful" />
+              </span>
+              !
             </h1>
             <p className="text-muted-foreground max-w-md text-sm leading-relaxed sm:text-base">
-              Your PizzaHub Premium subscription payment was completed. Your
-              plan is now{" "}
-              <span className="font-semibold text-foreground">active</span> —
-              enjoy unlimited menu items, the Premium badge and featured
-              placement for your restaurant.
+              <T k="Your PizzaHub Premium subscription payment was completed. Your plan is now" />{" "}
+              <span className="font-semibold text-foreground">
+                <T k="active" />
+              </span>{" "}
+              <T k="— enjoy unlimited menu items, the Premium badge and featured placement for your restaurant." />
             </p>
           </div>
 
@@ -51,15 +55,15 @@ const SuccessPage = () => {
           <div className="w-full rounded-xl border border-border bg-muted/50 p-4">
             <div className="flex items-center justify-between gap-4">
               <span className="font-heading font-semibold text-foreground">
-                Plan
+                <T k="Plan" />
               </span>
               <span className="font-sans text-sm font-medium text-foreground">
-                {PREMIUM_PLAN.name} plan
+                <T k="{plan} plan" vars={{ plan: PREMIUM_PLAN.name }} />
               </span>
             </div>
             <div className="mt-3 flex items-center justify-between gap-4">
               <span className="font-heading font-semibold text-foreground">
-                Amount
+                <T k="Amount" />
               </span>
               <span className="font-heading text-lg font-bold text-foreground">
                 {formatPrice}
@@ -67,10 +71,10 @@ const SuccessPage = () => {
             </div>
             <div className="mt-3 flex items-center justify-between gap-4">
               <span className="font-heading font-semibold text-foreground">
-                Billing
+                <T k="Billing" />
               </span>
               <span className="font-sans text-sm font-medium text-foreground">
-                Monthly
+                <T k="Monthly" />
               </span>
             </div>
           </div>
@@ -85,7 +89,7 @@ const SuccessPage = () => {
                   "h-11 w-full rounded-xl bg-(image:--gradient-primary) font-heading text-base font-semibold text-white hover:opacity-90",
               })}
             >
-              Go to Vendor Dashboard
+              <T k="Go to Vendor Dashboard" />
             </Link>
             <Link
               href="/browse-menu"
@@ -95,13 +99,12 @@ const SuccessPage = () => {
                 className: "h-11 w-full rounded-xl",
               })}
             >
-              Back to Menu
+              <T k="Back to Menu" />
             </Link>
           </div>
 
           <p className="text-muted-foreground text-xs">
-            A receipt and confirmation will be sent to your registered email
-            address.
+            <T k="A receipt and confirmation will be sent to your registered email address." />
           </p>
         </CardContent>
       </Card>

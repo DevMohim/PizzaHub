@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface ErrorPageProps {
   error: Error & { digest?: string };
@@ -12,6 +13,8 @@ interface ErrorPageProps {
 }
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     console.error("[app error]", error);
   }, [error]);
@@ -24,19 +27,20 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         </div>
 
         <p className="text-destructive font-heading text-sm font-semibold tracking-widest uppercase">
-          Something went wrong
+          {t("Something went wrong")}
         </p>
         <h1 className="font-heading mt-2 text-3xl font-bold sm:text-4xl">
-          Our kitchen hit a snag
+          {t("Our kitchen hit a snag")}
         </h1>
         <p className="text-muted-foreground mx-auto mt-4 max-w-md text-sm sm:text-base">
-          An unexpected error occurred while loading this page. Please try
-          again, or head back home.
+          {t(
+            "An unexpected error occurred while loading this page. Please try again, or head back home.",
+          )}
         </p>
 
         {error.digest && (
           <p className="text-muted-foreground mt-3 font-mono text-xs">
-            Error ID: {error.digest}
+            {t("Error ID: {digest}", { digest: error.digest })}
           </p>
         )}
 
@@ -50,7 +54,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             )}
           >
             <RotateCcw aria-hidden="true" />
-            Try again
+            {t("Try again")}
           </button>
           <Link
             href="/"
@@ -60,7 +64,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             )}
           >
             <Home aria-hidden="true" />
-            Back to Home
+            {t("Back to Home")}
           </Link>
         </div>
       </div>

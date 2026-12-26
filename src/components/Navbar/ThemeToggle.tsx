@@ -6,6 +6,7 @@ import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 /* No-op subscription — used only to detect the client (post-hydration) mount. */
 const subscribeNoop = () => () => {};
@@ -19,6 +20,7 @@ const subscribeNoop = () => () => {};
  */
 const ThemeToggle = () => {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const mounted = useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -34,8 +36,8 @@ const ThemeToggle = () => {
       variant="ghost"
       size="icon"
       className="relative"
-      aria-label={mounted ? `Switch to ${nextTheme} mode` : "Toggle color theme"}
-      title={mounted ? `Switch to ${nextTheme} mode` : "Toggle color theme"}
+      aria-label={mounted ? t("Switch to {theme} mode", { theme: t(nextTheme) }) : t("Toggle color theme")}
+      title={mounted ? t("Switch to {theme} mode", { theme: t(nextTheme) }) : t("Toggle color theme")}
       onClick={() => setTheme(nextTheme)}
     >
       <Sun

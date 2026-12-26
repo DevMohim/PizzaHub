@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table";
 import { getCategoryLabel } from "@/config/menuCategories";
 import { getMenuItemStatusStyle } from "@/config/menuItemStatus";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { IMenuItem } from "@/types/menuItem.type";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,7 @@ const MenuItemsManager = ({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const hasFilters =
@@ -94,12 +96,18 @@ const MenuItemsManager = ({
       {items.length > 0 ? (
         <Card className="gap-0 py-0">
           <CardHeader className="border-border border-b py-4">
-            <CardTitle>All Submissions</CardTitle>
+            <CardTitle>{t("All Submissions")}</CardTitle>
             <CardDescription>
-              Page {page} of {totalPages} · {total} items
+              {t("Page {page} of {totalPages} · {total} items", {
+                page,
+                totalPages,
+                total,
+              })}
             </CardDescription>
             <CardAction>
-              <Badge variant="secondary">{items.length} shown</Badge>
+              <Badge variant="secondary">
+                {t("{count} shown", { count: items.length })}
+              </Badge>
             </CardAction>
           </CardHeader>
 
@@ -108,16 +116,16 @@ const MenuItemsManager = ({
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4 text-xs tracking-wide uppercase">
-                    Menu Item
+                    {t("Menu Item")}
                   </TableHead>
                   <TableHead className="w-30 text-xs tracking-wide uppercase">
-                    Status
+                    {t("Status")}
                   </TableHead>
                   <TableHead className="w-30 hidden text-xs tracking-wide uppercase lg:table-cell">
-                    Location
+                    {t("Location")}
                   </TableHead>
                   <TableHead className="w-75 pr-4 text-right text-xs tracking-wide uppercase">
-                    Actions
+                    {t("Actions")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -159,7 +167,7 @@ const MenuItemsManager = ({
                                 variant="outline"
                                 className="hidden shrink-0 text-[11px] sm:inline-flex"
                               >
-                                {getCategoryLabel(item.category)}
+                                {t(getCategoryLabel(item.category))}
                               </Badge>
                             </div>
 
@@ -186,7 +194,7 @@ const MenuItemsManager = ({
                                 <span className="max-w-40 truncate">
                                   {item.vendorName ||
                                     item.vendorEmail ||
-                                    "Unknown vendor"}
+                                    t("Unknown vendor")}
                                 </span>
                               </span>
                             </div>
@@ -223,7 +231,7 @@ const MenuItemsManager = ({
                   onClick={() => goToPage(page - 1)}
                   className="border-input hover:bg-accent rounded-lg border px-3 py-1.5 disabled:opacity-50"
                 >
-                  Previous page
+                  {t("Previous page")}
                 </button>
                 <span className="text-muted-foreground text-xs">
                   {page} / {totalPages}
@@ -234,7 +242,7 @@ const MenuItemsManager = ({
                   onClick={() => goToPage(page + 1)}
                   className="border-input hover:bg-accent rounded-lg border px-3 py-1.5 disabled:opacity-50"
                 >
-                  Next page
+                  {t("Next page")}
                 </button>
               </div>
             )}
@@ -253,13 +261,13 @@ const MenuItemsManager = ({
           </div>
 
           <h2 className="text-foreground font-heading text-xl font-semibold">
-            {hasFilters ? "No matching menu items" : "No menu items found"}
+            {hasFilters ? t("No matching menu items") : t("No menu items found")}
           </h2>
 
           <p className="text-muted-foreground mt-2 max-w-sm text-sm">
             {hasFilters
-              ? "No Item found, Change filter and try later"
-              : "There is no menu to show।"}
+              ? t("No Item found, Change filter and try later")
+              : t("There is no menu to show।")}
           </p>
         </div>
       )}

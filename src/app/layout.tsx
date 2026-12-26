@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/layout/Navbar";
 import AIAssistantWidget from "@/components/assistant/AIAssistantWidget";
 import { CartProvider } from "@/lib/cart-context";
+import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import "./globals.css";
 
 import MotionProvider from "@/components/MotionProvider";
@@ -32,16 +33,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <CartProvider>
-            <Navbar />
-            <div className="flex-1">
-              <MotionProvider>{children}</MotionProvider>
-            </div>
+          <LanguageProvider>
+            <CartProvider>
+              <Navbar />
+              <div className="flex-1">
+                <MotionProvider>{children}</MotionProvider>
+              </div>
 
-            <AIAssistantWidget />
+              <AIAssistantWidget />
 
-            <Toaster position="top-right" />
-          </CartProvider>
+              <Toaster position="top-right" />
+            </CartProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

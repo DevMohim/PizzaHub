@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import T from "@/components/i18n/T";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -139,7 +140,7 @@ const StatCard = ({
 }: {
   label: string;
   value: string;
-  hint: string;
+  hint: React.ReactNode;
   icon: React.ElementType;
   tone: string;
 }) => (
@@ -147,7 +148,7 @@ const StatCard = ({
     <CardContent className="flex items-start justify-between gap-4 p-5">
       <div className="min-w-0">
         <p className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
-          {label}
+          <T k={label} />
         </p>
         <p className="font-heading mt-2 text-2xl font-bold tracking-tight">
           {value}
@@ -256,18 +257,32 @@ const TransactionPage = async () => {
     {
       label: "Total collected",
       value: formatCurrency(totalCollected, summaryCurrency),
-      hint: `${paidTransactions.length} verified ${
-        paidTransactions.length === 1 ? "payment" : "payments"
-      } on record`,
+      hint: (
+        <T
+          k={
+            paidTransactions.length === 1
+              ? "{count} verified payment on record"
+              : "{count} verified payments on record"
+          }
+          vars={{ count: paidTransactions.length }}
+        />
+      ),
       icon: Wallet,
       tone: "bg-primary/10 text-primary",
     },
     {
       label: "Successful payments",
       value: String(paidTransactions.length),
-      hint: `of ${transactions.length} ${
-        transactions.length === 1 ? "transaction" : "transactions"
-      }`,
+      hint: (
+        <T
+          k={
+            transactions.length === 1
+              ? "of {count} transaction"
+              : "of {count} transactions"
+          }
+          vars={{ count: transactions.length }}
+        />
+      ),
       icon: BadgeCheck,
       tone: "bg-success/10 text-success",
     },
@@ -275,9 +290,16 @@ const TransactionPage = async () => {
       label: "Awaiting confirmation",
       value: String(pendingTransactions.length),
       hint:
-        pendingTransactions.length === 0
-          ? "No pending payments"
-          : `${formatCurrency(pendingAmount, summaryCurrency)} pending webhook`,
+        pendingTransactions.length === 0 ? (
+          <T k="No pending payments" />
+        ) : (
+          <T
+            k="{amount} pending webhook"
+            vars={{
+              amount: formatCurrency(pendingAmount, summaryCurrency),
+            }}
+          />
+        ),
       icon: Clock3,
       tone: "bg-warning/10 text-warning",
     },
@@ -285,9 +307,16 @@ const TransactionPage = async () => {
       label: "Needs attention",
       value: String(attentionTransactions.length),
       hint:
-        attentionTransactions.length === 0
-          ? "No failed or refunded payments"
-          : `${formatCurrency(attentionAmount, summaryCurrency)} failed or refunded`,
+        attentionTransactions.length === 0 ? (
+          <T k="No failed or refunded payments" />
+        ) : (
+          <T
+            k="{amount} failed or refunded"
+            vars={{
+              amount: formatCurrency(attentionAmount, summaryCurrency),
+            }}
+          />
+        ),
       icon: CircleX,
       tone: "bg-destructive/10 text-destructive",
     },
@@ -315,20 +344,18 @@ const TransactionPage = async () => {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-                  Transactions
+                  <T k="Transactions" />
                 </h1>
                 <Badge
                   variant="outline"
                   className="border-border bg-muted/60 text-muted-foreground"
                 >
                   <ShieldCheck className="text-success" aria-hidden="true" />
-                  Read-only
+                  <T k="Read-only" />
                 </Badge>
               </div>
               <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
-                Review vendor subscription payments verified through Stripe.
-                Payment records can&apos;t be edited or marked successful from
-                this dashboard.
+                <T k="Review vendor subscription payments verified through Stripe. Payment records can't be edited or marked successful from this dashboard." />
               </p>
             </div>
           </div>
@@ -338,11 +365,18 @@ const TransactionPage = async () => {
               <RefreshCw className="size-4" aria-hidden="true" />
             </span>
             <div className="text-xs leading-tight">
-              <p className="font-medium">Stripe verified</p>
+              <p className="font-medium">
+                <T k="Stripe verified" />
+              </p>
               <p className="text-muted-foreground">
-                {latestDate
-                  ? `Latest ${formatDate(latestDate)}`
-                  : "No payments yet"}
+                {latestDate ? (
+                  <T
+                    k="Latest {date}"
+                    vars={{ date: formatDate(latestDate) }}
+                  />
+                ) : (
+                  <T k="No payments yet" />
+                )}
               </p>
             </div>
           </div>
@@ -357,8 +391,12 @@ const TransactionPage = async () => {
                 <EmptyMedia variant="icon">
                   <CircleX aria-hidden="true" />
                 </EmptyMedia>
-                <EmptyTitle>Couldn&apos;t load transactions</EmptyTitle>
-                <EmptyDescription>{loadError}</EmptyDescription>
+                <EmptyTitle>
+                  <T k="Couldn't load transactions" />
+                </EmptyTitle>
+                <EmptyDescription>
+                  <T k={loadError} />
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           </CardContent>
@@ -375,9 +413,11 @@ const TransactionPage = async () => {
           {sortedTransactions.length > 0 ? (
             <Card className="mt-5 gap-0 overflow-hidden rounded-2xl py-0 shadow-sm">
               <CardHeader className="border-border border-b py-4">
-                <CardTitle className="text-base">Payment history</CardTitle>
+                <CardTitle className="text-base">
+                  <T k="Payment history" />
+                </CardTitle>
                 <CardDescription>
-                  Server-verified vendor subscription transactions.
+                  <T k="Server-verified vendor subscription transactions." />
                 </CardDescription>
                 <CardAction>
                   <div className="hidden items-center gap-2 sm:flex">
@@ -385,14 +425,20 @@ const TransactionPage = async () => {
                       variant="outline"
                       className="border-success/30 bg-success/10 text-success"
                     >
-                      {paidTransactions.length} paid
+                      <T
+                        k="{count} paid"
+                        vars={{ count: paidTransactions.length }}
+                      />
                     </Badge>
                     {pendingTransactions.length > 0 && (
                       <Badge
                         variant="outline"
                         className="border-warning/30 bg-warning/10 text-warning"
                       >
-                        {pendingTransactions.length} pending
+                        <T
+                          k="{count} pending"
+                          vars={{ count: pendingTransactions.length }}
+                        />
                       </Badge>
                     )}
                   </div>
@@ -404,22 +450,22 @@ const TransactionPage = async () => {
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="pl-4 text-[11px] tracking-wider uppercase">
-                        Vendor
+                        <T k="Vendor" />
                       </TableHead>
                       <TableHead className="w-32 text-[11px] tracking-wider uppercase">
-                        Plan
+                        <T k="Plan" />
                       </TableHead>
                       <TableHead className="w-28 text-[11px] tracking-wider uppercase">
-                        Amount
+                        <T k="Amount" />
                       </TableHead>
                       <TableHead className="w-28 text-[11px] tracking-wider uppercase">
-                        Status
+                        <T k="Status" />
                       </TableHead>
                       <TableHead className="w-52 text-[11px] tracking-wider uppercase">
-                        Transaction
+                        <T k="Transaction" />
                       </TableHead>
                       <TableHead className="w-36 text-[11px] tracking-wider uppercase">
-                        Date
+                        <T k="Date" />
                       </TableHead>
                       
                     </TableRow>
@@ -468,7 +514,7 @@ const TransactionPage = async () => {
                               </Avatar>
                               <div className="min-w-0">
                                 <p className="font-heading truncate text-sm font-semibold">
-                                  {vendorName}
+                                  <T k={vendorName} />
                                 </p>
                                 <p className="text-muted-foreground truncate text-xs">
                                   {vendorEmail}
@@ -482,9 +528,11 @@ const TransactionPage = async () => {
                             <div className="flex flex-col items-start gap-1">
                               <PlanBadge plan={transaction.plan} />
                               <span className="text-muted-foreground text-[11px]">
-                                {transaction.stripeSubscriptionId
-                                  ? "Auto-renewing"
-                                  : "One-time"}
+                                {transaction.stripeSubscriptionId ? (
+                                  <T k="Auto-renewing" />
+                                ) : (
+                                  <T k="One-time" />
+                                )}
                               </span>
                             </div>
                           </TableCell>
@@ -546,18 +594,19 @@ const TransactionPage = async () => {
 
               <CardFooter className="border-border bg-muted/30 flex flex-col gap-3 border-t py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-muted-foreground text-xs">
-                  Showing{" "}
-                  <span className="text-foreground font-medium">
-                    {sortedTransactions.length}
-                  </span>{" "}
-                  {sortedTransactions.length === 1
-                    ? "transaction"
-                    : "transactions"}
+                  <T
+                    k={
+                      sortedTransactions.length === 1
+                        ? "Showing {count} transaction"
+                        : "Showing {count} transactions"
+                    }
+                    vars={{ count: sortedTransactions.length }}
+                  />
                 </p>
 
                 <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
                   <Clock3 className="size-3.5" aria-hidden="true" />
-                  Newest first
+                  <T k="Newest first" />
                 </div>
               </CardFooter>
             </Card>
@@ -567,10 +616,11 @@ const TransactionPage = async () => {
                 <EmptyMedia variant="icon">
                   <Receipt aria-hidden="true" />
                 </EmptyMedia>
-                <EmptyTitle>No transactions yet</EmptyTitle>
+                <EmptyTitle>
+                  <T k="No transactions yet" />
+                </EmptyTitle>
                 <EmptyDescription>
-                  Vendor subscription payments will appear here after Stripe
-                  confirms a checkout.
+                  <T k="Vendor subscription payments will appear here after Stripe confirms a checkout." />
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -586,11 +636,9 @@ const TransactionPage = async () => {
         />
         <p className="text-muted-foreground">
           <span className="text-foreground font-medium">
-            Read-only records.
+            <T k="Read-only records." />
           </span>{" "}
-          Subscription payments are confirmed by server-verified Stripe
-          webhooks. Admins can&apos;t edit transactions or mark a payment
-          successful.
+          <T k="Subscription payments are confirmed by server-verified Stripe webhooks. Admins can't edit transactions or mark a payment successful." />
         </p>
       </div>
     </div>

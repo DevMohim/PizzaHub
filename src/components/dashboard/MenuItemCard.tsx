@@ -1,3 +1,5 @@
+"use client";
+
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryLabel } from "@/config/menuCategories";
@@ -6,6 +8,7 @@ import { IMenuItem, MenuItemStatus } from "@/types/menuItem.type";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import MenuEditDialog from "../vendor/MenuEditDialog";
 import MenuDeleteDialog from "../vendor/MenuDeleteDialog";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface MenuItemCardProps {
   item: IMenuItem;
@@ -17,6 +20,7 @@ interface MenuItemCardProps {
  * vendor dashboard.
  */
 const MenuItemCard = ({ item }: MenuItemCardProps) => {
+  const { t } = useLanguage();
   const status: MenuItemStatus = item.status ?? "pending";
   const statusStyle = getMenuItemStatusStyle(status);
 
@@ -36,7 +40,7 @@ const MenuItemCard = ({ item }: MenuItemCardProps) => {
             />
           ) : (
             <div className="text-muted-foreground flex size-full items-center justify-center text-xs">
-              No image
+              {t("No image")}
             </div>
           )}
         </div>
@@ -48,7 +52,7 @@ const MenuItemCard = ({ item }: MenuItemCardProps) => {
               {item.itemName}
             </h3>
             <Badge variant="outline" className="text-[11px]">
-              {getCategoryLabel(item.category)}
+              {t(getCategoryLabel(item.category))}
             </Badge>
           </div>
 

@@ -24,6 +24,7 @@ import { useSession } from "@/lib/auth-client";
 import type { UserRole } from "@/types/user.type";
 import { cn } from "@/lib/utils";
 import { roleBasedMenuItems } from "@/config/roleBasedMenuItems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 type NavItem = {
   label: string;
@@ -56,6 +57,7 @@ const isUserRole = (value: unknown): value is UserRole =>
 const DashboardSidebar = () => {
   const { data: session, isPending } = useSession();
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   const sessionUser = session?.user;
   const role: UserRole = isUserRole(sessionUser?.role)
@@ -101,7 +103,7 @@ const DashboardSidebar = () => {
               </p>
               <span className="bg-sidebar-primary text-sidebar-primary-foreground mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
                 <RoleIcon className="size-3" aria-hidden="true" />
-                {roleMeta[role].label}
+                {t(roleMeta[role].label)}
               </span>
             </div>
           </div>
@@ -127,7 +129,7 @@ const DashboardSidebar = () => {
                   )}
                 >
                   <Icon />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"

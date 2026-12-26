@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,6 +12,7 @@ import {
 
 import MyLogo from "@/assets/pizza-logo.png";
 import { MENU_CATEGORIES } from "@/config/menuCategories";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 /** Primary navigation links (all resolve to real, working routes). */
 const NAV_LINKS = [
@@ -78,6 +81,22 @@ const ColumnHeading = ({ children }: { children: ReactNode }) => (
   </h2>
 );
 
+const FooterLink = ({ label, href }: { label: string; href: string }) => {
+  const { t } = useLanguage();
+  return (
+    <Link
+      href={href}
+      className="group inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors duration-200 hover:text-white focus-visible:ring-primary rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14100E] focus-visible:outline-none"
+    >
+      <span
+        aria-hidden="true"
+        className="h-px w-0 bg-[#FF8A00] transition-all duration-200 group-hover:w-3"
+      />
+      {t(label)}
+    </Link>
+  );
+};
+
 /**
  * Site footer: brand identity + short description, important navigation
  * links, menu category shortcuts, contact details, social links and the
@@ -86,6 +105,7 @@ const ColumnHeading = ({ children }: { children: ReactNode }) => (
  */
 const Footer = () => {
   const year = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="relative isolate mt-auto overflow-hidden border-t border-white/10 bg-[#14100E] text-[#FFF9F3]">
@@ -119,9 +139,9 @@ const Footer = () => {
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
-              PizzaHub connects you with trusted local pizzerias — browse
-              approved menus, place an order in seconds and follow it all the
-              way to your door.
+              {t(
+                "PizzaHub connects you with trusted local pizzerias — browse approved menus, place an order in seconds and follow it all the way to your door.",
+              )}
             </p>
 
             {/* Social links */}
@@ -132,7 +152,7 @@ const Footer = () => {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={social.label}
+                  aria-label={t(social.label)}
                   className="border-white/15 text-white/80 hover:border-transparent hover:bg-(image:--gradient-primary) hover:text-white focus-visible:ring-primary grid size-9 place-items-center rounded-full border transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14100E] focus-visible:outline-none"
                 >
                   <SocialIcon socialKey={social.key} />
@@ -142,29 +162,20 @@ const Footer = () => {
           </div>
 
           {/* Important links */}
-          <nav aria-label="Footer navigation" className="lg:col-span-3">
-            <ColumnHeading>Explore</ColumnHeading>
+          <nav aria-label={t("Footer navigation")} className="lg:col-span-3">
+            <ColumnHeading>{t("Explore")}</ColumnHeading>
             <ul className="mt-4 space-y-2.5">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="group inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors duration-200 hover:text-white focus-visible:ring-primary rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14100E] focus-visible:outline-none"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-px w-0 bg-[#FF8A00] transition-all duration-200 group-hover:w-3"
-                    />
-                    {link.label}
-                  </Link>
+                  <FooterLink label={link.label} href={link.href} />
                 </li>
               ))}
             </ul>
           </nav>
 
           {/* Menu categories */}
-          <nav aria-label="Menu categories" className="lg:col-span-2">
-            <ColumnHeading>Categories</ColumnHeading>
+          <nav aria-label={t("Menu categories")} className="lg:col-span-2">
+            <ColumnHeading>{t("Categories")}</ColumnHeading>
             <ul className="mt-4 space-y-2.5">
               {MENU_CATEGORIES.map((category) => (
                 <li key={category.value}>
@@ -172,7 +183,7 @@ const Footer = () => {
                     href="/browse-menu"
                     className="text-sm text-white/70 transition-colors duration-200 hover:text-white focus-visible:ring-primary rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#14100E] focus-visible:outline-none"
                   >
-                    {category.label}
+                    {t(category.label)}
                   </Link>
                 </li>
               ))}
@@ -181,7 +192,7 @@ const Footer = () => {
 
           {/* Contact information */}
           <div className="lg:col-span-3">
-            <ColumnHeading>Contact</ColumnHeading>
+            <ColumnHeading>{t("Contact")}</ColumnHeading>
             <ul className="mt-4 space-y-3">
               {CONTACTS.map(({ icon: Icon, label, href }) => {
                 const content = (
@@ -189,7 +200,7 @@ const Footer = () => {
                     <span className="bg-white/10 group-hover:bg-primary/20 mt-0.5 grid size-6 shrink-0 place-items-center rounded-md transition-colors duration-200">
                       <Icon className="size-3.5" aria-hidden="true" />
                     </span>
-                    <span className="leading-relaxed">{label}</span>
+                    <span className="leading-relaxed">{t(label)}</span>
                   </span>
                 );
 
@@ -215,14 +226,14 @@ const Footer = () => {
         {/* Copyright bar */}
         <div className="border-white/10 mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-white/55 sm:flex-row">
           <p>
-            © {year} PizzaHub. All rights reserved.
+            {t("© {year} PizzaHub. All rights reserved.", { year })}
           </p>
           <p className="flex items-center gap-1.5">
-            Made with{" "}
+            {t("Made with")}{" "}
             <span className="text-[#FF8A00]" aria-hidden="true">
               ♥
             </span>{" "}
-            for pizza lovers everywhere.
+            {t("for pizza lovers everywhere.")}
           </p>
         </div>
       </div>

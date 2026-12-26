@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { BadgeCheck, Users } from "lucide-react";
 import UsersFilters from "@/components/admin/UsersFilters";
 import UserRowActions from "@/components/admin/UserRowActions";
+import T from "@/components/i18n/T";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +88,7 @@ const ManageUsersPage = async ({
     users = await getAllUser({ search: search || undefined, role }, token);
   } catch (error) {
     console.error("[admin/users] load failed:", error);
-    errorMessage = "Users load করা যায়নি। Terminal এ error দেখুন।";
+    errorMessage = "Couldn't load users. Check the terminal for the error.";
   }
 
   const blockedCount = users.filter((user) => user.isBlocked).length;
@@ -96,11 +97,10 @@ const ManageUsersPage = async ({
     <div className="w-full px-4 py-8 md:px-6">
       <div className="mb-5">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-          Manage Users
+          <T k="Manage Users" />
         </h1>
         <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
-          View details, search by name or email, filter by role, and block or
-          unblock accounts. Blocked users lose access to protected features.
+          <T k="View details, search by name or email, filter by role, and block or unblock accounts. Blocked users lose access to protected features." />
         </p>
       </div>
 
@@ -112,16 +112,25 @@ const ManageUsersPage = async ({
       </div>
 
       {errorMessage ? (
-        <p className="text-destructive text-sm">{errorMessage}</p>
+        <p className="text-destructive text-sm">
+          <T k={errorMessage} />
+        </p>
       ) : users.length > 0 ? (
         <Card className="gap-0 py-0">
           <CardHeader className="border-border border-b py-4">
-            <CardTitle>All Users</CardTitle>
+            <CardTitle>
+              <T k="All Users" />
+            </CardTitle>
             <CardDescription>
-              {users.length} users · {blockedCount} blocked
+              <T
+                k="{total} users · {blocked} blocked"
+                vars={{ total: users.length, blocked: blockedCount }}
+              />
             </CardDescription>
             <CardAction>
-              <Badge variant="secondary">{users.length} shown</Badge>
+              <Badge variant="secondary">
+                <T k="{count} shown" vars={{ count: users.length }} />
+              </Badge>
             </CardAction>
           </CardHeader>
 
@@ -130,19 +139,19 @@ const ManageUsersPage = async ({
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4 text-xs tracking-wide uppercase">
-                    User
+                    <T k="User" />
                   </TableHead>
                   <TableHead className="w-28 text-xs tracking-wide uppercase">
-                    Role
+                    <T k="Role" />
                   </TableHead>
                   <TableHead className="w-28 text-xs tracking-wide uppercase">
-                    Status
+                    <T k="Status" />
                   </TableHead>
                   <TableHead className="w-30 hidden text-xs tracking-wide uppercase lg:table-cell">
-                    Joined
+                    <T k="Joined" />
                   </TableHead>
                   <TableHead className="w-64 pr-4 text-right text-xs tracking-wide uppercase">
-                    Actions
+                    <T k="Actions" />
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -192,7 +201,7 @@ const ManageUsersPage = async ({
                           variant="outline"
                           className={roleStyle.className}
                         >
-                          {roleStyle.label}
+                          <T k={roleStyle.label} />
                         </Badge>
                       </TableCell>
 
@@ -223,11 +232,15 @@ const ManageUsersPage = async ({
             <EmptyMedia variant="icon">
               <Users aria-hidden="true" />
             </EmptyMedia>
-            <EmptyTitle>No users found</EmptyTitle>
+            <EmptyTitle>
+              <T k="No users found" />
+            </EmptyTitle>
             <EmptyDescription>
-              {search || role
-                ? "Not matching with your filter. Change filter and try again"
-                : "Registered users will appear here as soon as they sign up."}
+              {search || role ? (
+                <T k="Not matching with your filter. Change filter and try again" />
+              ) : (
+                <T k="Registered users will appear here as soon as they sign up." />
+              )}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

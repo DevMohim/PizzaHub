@@ -1,19 +1,40 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { translate } from "@/lib/i18n/LanguageProvider";
+import type { Language } from "@/lib/i18n/types";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
+const readSavedLanguage = (): Language => {
+  try {
+    return window.localStorage.getItem("pizzahub-language") === "bn"
+      ? "bn"
+      : "en";
+  } catch {
+    return "en";
+  }
+};
+
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
+  const [language, setLanguage] = useState<Language>("en");
+
   useEffect(() => {
     console.error("[global error]", error);
   }, [error]);
 
+  useEffect(() => {
+    setLanguage(readSavedLanguage());
+  }, []);
+
+  const t = (key: string, vars?: Record<string, string | number>) =>
+    translate(language, key, vars);
+
   return (
-    <html lang="en">
+    <html lang={language}>
       <body
         style={{
           margin: 0,
@@ -22,20 +43,23 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           alignItems: "center",
           justifyContent: "center",
           background: "#FFF8EF",
-          fontFamily: "system-ui, sans-serif",
+          fontFamily:
+            language === "bn"
+              ? '"Hind Siliguri", system-ui, sans-serif'
+              : "system-ui, sans-serif",
           padding: "16px",
         }}
       >
         <div style={{ maxWidth: 480, textAlign: "center" }}>
           <h1 style={{ fontSize: 32, fontWeight: 700, color: "#1f1a17" }}>
-            Something went wrong
+            {t("Something went wrong")}
           </h1>
           <p style={{ color: "#6b5f57", marginTop: 12 }}>
-            The page could not be loaded. Please try again.
+            {t("The page could not be loaded. Please try again.")}
           </p>
           {error.digest && (
             <p style={{ color: "#6b5f57", marginTop: 8, fontSize: 12 }}>
-              Error ID: {error.digest}
+              {t("Error ID: {id}", { id: error.digest })}
             </p>
           )}
           <button
@@ -52,7 +76,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               cursor: "pointer",
             }}
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </body>

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldLabel } from "@/components/ui/field";
 import { signUp } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import {
   validateAll,
   validateField,
@@ -38,12 +39,14 @@ const readValues = (form: HTMLFormElement): Record<FieldName, string> => {
   };
 };
 
-const FieldError = ({ id, message }: { id: string; message?: string }) =>
-  message ? (
+const FieldError = ({ id, message }: { id: string; message?: string }) => {
+  const { t } = useLanguage();
+  return message ? (
     <p id={id} className="text-destructive text-xs">
-      {message}
+      {t(message)}
     </p>
   ) : null;
+};
 
 const roleOptions: Array<{
   value: Role;
@@ -70,6 +73,7 @@ function RegisterForm({
   submitLabel = "Create Account",
 }: RegisterFormProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +186,7 @@ function RegisterForm({
     const result = await response.json();
 
     if (!response.ok || !result.imageUrl) {
-      throw new Error(result.message || "Image upload failed");
+      throw new Error(result.message || t("Image upload failed"));
     }
 
     return result.imageUrl;
@@ -230,20 +234,20 @@ function RegisterForm({
       });
 
       if (error) {
-        toast.error(error.message ?? "Failed to create account");
+        toast.error(t(error.message ?? "Failed to create account"));
         return;
       }
 
       if (data) {
-        toast.success("Welcome to PizzaHub 🍕");
+        toast.success(t("Welcome to PizzaHub 🍕"));
         router.push("/");
       }
     } catch (error) {
       console.error("REGISTER ERROR:", error);
       toast.error(
         error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.",
+          ? t(error.message)
+          : t("Something went wrong. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -260,7 +264,7 @@ function RegisterForm({
     <form onSubmit={handleRegisterSubmit} className="space-y-5" noValidate>
       {/* Profile image */}
       <div className="space-y-2">
-        <Label htmlFor="profile-image">Profile Image (optional)</Label>
+        <Label htmlFor="profile-image">{t("Profile Image (optional)")}</Label>
         <Label
           htmlFor="profile-image"
           className={
@@ -274,22 +278,22 @@ function RegisterForm({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imagePreviewUrl}
-                alt="Profile preview"
+                alt={t("Profile preview")}
                 className="size-11 shrink-0 rounded-md object-cover"
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-medium">
-                  {image?.name ?? "Selected image"}
+                  {image?.name ?? t("Selected image")}
                 </span>
                 <span className="text-muted-foreground block text-[11px]">
-                  Click to change image
+                  {t("Click to change image")}
                 </span>
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Remove selected image"
+                aria-label={t("Remove selected image")}
                 onClick={handleRemoveImage}
                 className="text-muted-foreground"
               >
@@ -300,7 +304,7 @@ function RegisterForm({
             <>
               <ImagePlus className="text-muted-foreground size-4" />
               <span className="text-muted-foreground text-xs">
-                Click to upload a JPG, PNG or WEBP
+                {t("Click to upload a JPG, PNG or WEBP")}
               </span>
             </>
           )}
@@ -318,7 +322,7 @@ function RegisterForm({
 
       {/* Role */}
       <div className="space-y-2">
-        <Label>Register as</Label>
+        <Label>{t("Register as")}</Label>
         <RadioGroup
           name="role"
           value={role}
@@ -333,10 +337,10 @@ function RegisterForm({
               <span className="text-primary">{option.icon}</span>
               <span className="space-y-0.5">
                 <span className="font-heading block text-xs font-semibold">
-                  {option.label}
+                  {t(option.label)}
                 </span>
                 <span className="text-muted-foreground block text-[11px] leading-none">
-                  {option.description}
+                  {t(option.description)}
                 </span>
               </span>
               <RadioGroupItem value={option.value} className="sr-only" />
@@ -348,12 +352,12 @@ function RegisterForm({
       {/* Restaurant name: শুধু vendor এর জন্য */}
       {isVendor && (
         <div className="space-y-2">
-          <Label htmlFor="business-name">Restaurant Name</Label>
+          <Label htmlFor="business-name">{t("Restaurant Name")}</Label>
           <Input
             id="business-name"
             name="businessName"
             type="text"
-            placeholder="e.g. RC Pizzeria"
+            placeholder={t("e.g. RC Pizzeria")}
             value={businessName}
             onChange={handleBusinessNameChange}
             onBlur={handleBusinessNameBlur}
@@ -369,13 +373,13 @@ function RegisterForm({
 
       {/* Full name */}
       <div className="space-y-2">
-        <Label htmlFor="full-name">Full Name</Label>
+        <Label htmlFor="full-name">{t("Full Name")}</Label>
         <Input
           id="full-name"
           name="name"
           type="text"
           required
-          placeholder="e.g. John Doe"
+          placeholder={t("e.g. John Doe")}
           autoComplete="name"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
@@ -388,7 +392,7 @@ function RegisterForm({
 
       {/* Email */}
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("Email")}</Label>
         <Input
           id="email"
           name="email"
@@ -407,7 +411,7 @@ function RegisterForm({
 
       {/* Password */}
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">{t("Password")}</Label>
         <div className="relative">
           <Input
             id="password"
@@ -426,7 +430,7 @@ function RegisterForm({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("Hide password") : t("Show password")}
             onClick={() => setShowPassword((visible) => !visible)}
             className="text-muted-foreground absolute top-1/2 right-1 -translate-y-1/2"
           >
@@ -438,7 +442,7 @@ function RegisterForm({
 
       {/* Confirm password */}
       <div className="space-y-2">
-        <Label htmlFor="confirm-password">Confirm Password</Label>
+        <Label htmlFor="confirm-password">{t("Confirm Password")}</Label>
         <div className="relative">
           <Input
             id="confirm-password"
@@ -459,7 +463,9 @@ function RegisterForm({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            aria-label={
+              showConfirmPassword ? t("Hide password") : t("Show password")
+            }
             onClick={() => setShowConfirmPassword((visible) => !visible)}
             className="text-muted-foreground absolute top-1/2 right-1 -translate-y-1/2"
           >
@@ -482,10 +488,10 @@ function RegisterForm({
         {loading ? (
           <>
             <Loader2 className="animate-spin" />
-            Creating account…
+            {t("Creating account…")}
           </>
         ) : (
-          submitLabel
+          t(submitLabel)
         )}
       </Button>
     </form>

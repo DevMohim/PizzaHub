@@ -6,6 +6,7 @@ import { Check, X } from "lucide-react";
 import { IOrder, OrderStatus } from "@/types/order.type";
 import { updateAcceptedOrder } from "@/lib/actions/orders";
 import { Button } from "../ui/button";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 
 
@@ -16,6 +17,7 @@ type ActionBtnsProps = {
 
 export function ActionBtns({ order, onStatusChange }: ActionBtnsProps) {
   const [busy, setBusy] = useState<"accepted" | "rejected" | null>(null);
+  const { t } = useLanguage();
 
   // শুধু pending order-এ Accept/Reject দেখাবে
   if (order.status !== "pending" || !order._id) return null;
@@ -25,11 +27,11 @@ export function ActionBtns({ order, onStatusChange }: ActionBtnsProps) {
     try {
       await updateAcceptedOrder(order._id as string);
       toast.success(
-        status === "accepted" ? "Order accepted" : "Order rejected",
+        status === "accepted" ? t("Order accepted") : t("Order rejected"),
       );
       onStatusChange?.(order._id as string, status);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? t(err.message) : t("Something went wrong"));
     } finally {
       setBusy(null);
     }
@@ -45,7 +47,7 @@ export function ActionBtns({ order, onStatusChange }: ActionBtnsProps) {
         onClick={() => handleUpdate("rejected")}
       >
         <X className="size-4" aria-hidden="true" />
-        {busy === "rejected" ? "Rejecting..." : "Reject"}
+        {busy === "rejected" ? t("Rejecting...") : t("Reject")}
       </Button>
       <Button
         size="sm"
@@ -54,7 +56,7 @@ export function ActionBtns({ order, onStatusChange }: ActionBtnsProps) {
         onClick={() => handleUpdate("accepted")}
       >
         <Check className="size-4" aria-hidden="true" />
-        {busy === "accepted" ? "Accepting..." : "Accept"}
+        {busy === "accepted" ? t("Accepting...") : t("Accept")}
       </Button>
     </div>
   );

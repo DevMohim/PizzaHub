@@ -18,6 +18,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createReview } from "@/lib/actions/reviews";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { IOrder } from "@/types/order.type";
 
@@ -32,6 +33,7 @@ interface ReviewDialogProps {
  * Star rating (1–5) + comment; submits to POST /api/reviews.
  */
 const ReviewDialog = ({ order }: ReviewDialogProps) => {
+  const { t } = useLanguage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
@@ -53,15 +55,19 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
     const text = comment.trim();
 
     if (rating < 1 || rating > 5) {
-      setError("Please select a star rating.");
+      setError(t("Please select a star rating."));
       return;
     }
     if (!text) {
-      setError("Please write a short comment about your order.");
+      setError(t("Please write a short comment about your order."));
       return;
     }
     if (text.length > MAX_COMMENT_LENGTH) {
-      setError(`Comment must be ${MAX_COMMENT_LENGTH} characters or less.`);
+      setError(
+        t("Comment must be {max} characters or less.", {
+          max: MAX_COMMENT_LENGTH,
+        }),
+      );
       return;
     }
 
@@ -75,13 +81,13 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
         comment: text,
         images: [],
       });
-      toast.success("Thanks! Your review is now live.");
+      toast.success(t("Thanks! Your review is now live."));
       setOpen(false);
       resetForm();
       router.refresh();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Could not submit your review.";
+        err instanceof Error ? t(err.message) : t("Could not submit your review.");
       setError(message);
       toast.error(message);
     } finally {
@@ -102,27 +108,29 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
         render={
           <Button type="button" size="sm" variant="outline" className="cursor-pointer">
             <Star aria-hidden="true" />
-            Write a review
+            {t("Write a review")}
           </Button>
         }
       />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Rate your order</DialogTitle>
+          <DialogTitle>{t("Rate your order")}</DialogTitle>
           <DialogDescription>
-            How was the {order.itemName}? Your review will appear on the home
-            page for other pizza lovers.
+            {t(
+              "How was the {itemName}? Your review will appear on the home page for other pizza lovers.",
+              { itemName: order.itemName },
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-1">
           {/* Star rating */}
           <div className="space-y-1.5">
-            <Label>Your rating</Label>
+            <Label>{t("Your rating")}</Label>
             <div
               className="flex items-center gap-1"
               role="radiogroup"
-              aria-label="Star rating"
+              aria-label={t("Star rating")}
               onMouseLeave={() => setHovered(0)}
             >
               {Array.from({ length: 5 }).map((_, index) => {
@@ -134,7 +142,11 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
                     type="button"
                     role="radio"
                     aria-checked={rating === value}
-                    aria-label={`${value} star${value > 1 ? "s" : ""}`}
+                    aria-label={
+                      value > 1
+                        ? t("{count} stars", { count: value })
+                        : t("1 star")
+                    }
                     disabled={isSubmitting}
                     onMouseEnter={() => setHovered(value)}
                     onFocus={() => setHovered(value)}
@@ -167,7 +179,9 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
 
           {/* Comment */}
           <div className="space-y-1.5">
-            <Label htmlFor={`review-comment-${order._id}`}>Your review</Label>
+            <Label htmlFor={`review-comment-${order._id}`}>
+              {t("Your review")}
+            </Label>
             <Textarea
               id={`review-comment-${order._id}`}
               value={comment}
@@ -175,7 +189,7 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
                 setComment(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Tell others what you liked about this pizza..."
+              placeholder={t("Tell others what you liked about this pizza...")}
               rows={4}
               maxLength={MAX_COMMENT_LENGTH}
               disabled={isSubmitting}
@@ -201,7 +215,7 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
                 className="cursor-pointer"
                 disabled={isSubmitting}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
             }
           />
@@ -214,10 +228,10 @@ const ReviewDialog = ({ order }: ReviewDialogProps) => {
             {isSubmitting ? (
               <>
                 <Loader2 className="animate-spin" aria-hidden="true" />
-                Submitting...
+                {t("Submitting...")}
               </>
             ) : (
-              "Submit review"
+              t("Submit review")
             )}
           </Button>
         </DialogFooter>

@@ -38,6 +38,7 @@ import {
 } from "@/config/assistant";
 import { ApiError } from "@/lib/api/client";
 import { sendAssistantMessage } from "@/lib/actions/assistant";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 const PANEL_ID = "pizzahub-assistant-panel";
@@ -157,24 +158,28 @@ const ItemCard = ({
 );
 
 /** Small typing indicator shown while a reply is "on its way". */
-const TypingIndicator = () => (
-  <div className="flex justify-start">
-    <div
-      className="bg-muted border-border flex items-center gap-1 rounded-2xl rounded-bl-sm border px-3.5 py-3"
-      role="status"
-      aria-label="Assistant is typing"
-    >
-      {[0, 150, 300].map((delay) => (
-        <span
-          key={delay}
-          className="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
-          style={{ animationDelay: `${delay}ms` }}
-          aria-hidden="true"
-        />
-      ))}
+const TypingIndicator = () => {
+  const { t } = useLanguage();
+
+  return (
+    <div className="flex justify-start">
+      <div
+        className="bg-muted border-border flex items-center gap-1 rounded-2xl rounded-bl-sm border px-3.5 py-3"
+        role="status"
+        aria-label={t("Assistant is typing")}
+      >
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            className="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
+            style={{ animationDelay: `${delay}ms` }}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * Floating PizzaHub AI assistant.
@@ -183,6 +188,7 @@ const TypingIndicator = () => (
  * (POST /api/chats → Gemini), scoped to questions about PizzaHub only.
  */
 const AIAssistantWidget = () => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>(() => [
@@ -289,7 +295,7 @@ const AIAssistantWidget = () => {
           : ASSISTANT_ERROR_REPLY;
 
       setError(message);
-      toast.error(message);
+      toast.error(t(message));
     } finally {
       if (requestIdRef.current === requestId) {
         setIsSending(false);
@@ -325,7 +331,7 @@ const AIAssistantWidget = () => {
             id={PANEL_ID}
             role="dialog"
             aria-modal="false"
-            aria-label="PizzaHub AI assistant"
+            aria-label={t("PizzaHub AI assistant")}
             initial={reduce ? false : { opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
@@ -342,14 +348,14 @@ const AIAssistantWidget = () => {
               </span>
               <div className="min-w-0 flex-1 leading-tight">
                 <h2 className="font-heading truncate text-sm font-semibold">
-                  {ASSISTANT_NAME}
+                  {t(ASSISTANT_NAME)}
                 </h2>
                 <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                   <span
                     className="bg-success inline-flex size-1.5 shrink-0 rounded-full"
                     aria-hidden="true"
                   />
-                  <span className="truncate">{ASSISTANT_TAGLINE}</span>
+                  <span className="truncate">{t(ASSISTANT_TAGLINE)}</span>
                 </p>
               </div>
               <Button
@@ -358,8 +364,8 @@ const AIAssistantWidget = () => {
                 size="icon-sm"
                 onClick={resetChat}
                 disabled={isSending}
-                aria-label="Reset chat"
-                title="Reset chat"
+                aria-label={t("Reset chat")}
+                title={t("Reset chat")}
                 className="text-muted-foreground cursor-pointer rounded-lg"
               >
                 <RotateCcw aria-hidden="true" />
@@ -369,8 +375,8 @@ const AIAssistantWidget = () => {
                 variant="ghost"
                 size="icon-sm"
                 onClick={closeAssistant}
-                aria-label="Close assistant"
-                title="Close assistant"
+                aria-label={t("Close assistant")}
+                title={t("Close assistant")}
                 className="text-muted-foreground cursor-pointer rounded-lg"
               >
                 <X aria-hidden="true" />
@@ -383,7 +389,7 @@ const AIAssistantWidget = () => {
               role="log"
               aria-live="polite"
               aria-relevant="additions text"
-              aria-label="Chat messages"
+              aria-label={t("Chat messages")}
               className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
             >
               {messages.map((message) => {
@@ -417,7 +423,11 @@ const AIAssistantWidget = () => {
                         )}
                       >
                         <MessageContent
-                          content={message.content}
+                          content={
+                            message.id === WELCOME_MESSAGE_ID
+                              ? t(message.content)
+                              : message.content
+                          }
                           isUser={isUser}
                         />
                       </div>
@@ -445,14 +455,16 @@ const AIAssistantWidget = () => {
                   role="alert"
                   className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
                 >
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
               {/* Quick prompts (only before the first user message) */}
               {showSuggestions && (
                 <div className="space-y-2 pt-1">
-                  <p className="text-muted-foreground text-xs">Try asking</p>
+                  <p className="text-muted-foreground text-xs">
+                    {t("Try asking")}
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {ASSISTANT_SUGGESTIONS.map((suggestion) => (
                       <button
@@ -461,7 +473,7 @@ const AIAssistantWidget = () => {
                         onClick={() => sendMessage(suggestion)}
                         className="border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 cursor-pointer rounded-full border px-3 py-1.5 text-left text-xs transition-colors outline-none focus-visible:ring-3"
                       >
-                        {suggestion}
+                        {t(suggestion)}
                       </button>
                     ))}
                   </div>
@@ -482,8 +494,8 @@ const AIAssistantWidget = () => {
                   onKeyDown={handleInputKeyDown}
                   rows={1}
                   maxLength={ASSISTANT_MAX_INPUT}
-                  placeholder="Ask about pizzas, orders, delivery…"
-                  aria-label="Message the assistant"
+                  placeholder={t("Ask about pizzas, orders, delivery…")}
+                  aria-label={t("Message the assistant")}
                   disabled={isSending}
                   className="max-h-28 min-h-9 resize-none border-0 bg-transparent px-2 py-1.5 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
                 />
@@ -491,8 +503,8 @@ const AIAssistantWidget = () => {
                   type="submit"
                   size="icon"
                   disabled={!input.trim() || isSending}
-                  aria-label="Send message"
-                  title="Send message"
+                  aria-label={t("Send message")}
+                  title={t("Send message")}
                   className="size-9 shrink-0 cursor-pointer rounded-lg bg-(image:--gradient-primary) text-white hover:opacity-90"
                 >
                   {isSending ? (
@@ -503,7 +515,7 @@ const AIAssistantWidget = () => {
                 </Button>
               </div>
               <p className="text-muted-foreground mt-2 px-1 text-[11px] leading-relaxed">
-                {ASSISTANT_DISCLAIMER}
+                {t(ASSISTANT_DISCLAIMER)}
               </p>
             </form>
           </motion.section>
@@ -519,8 +531,8 @@ const AIAssistantWidget = () => {
         aria-controls={PANEL_ID}
         aria-label={
           isOpen
-            ? "Close PizzaHub AI assistant"
-            : "Open PizzaHub AI assistant"
+            ? t("Close PizzaHub AI assistant")
+            : t("Open PizzaHub AI assistant")
         }
         className={cn(
           buttonVariants({ variant: "default" }),

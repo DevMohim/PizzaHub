@@ -21,7 +21,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import T from "@/components/i18n/T";
 import EditProfileDialog from "@/components/customer/EditProfileDialog";
+import type { ReactNode } from "react";
 
 /* "14 Jan 2026" from an ISO date / Date value. */
 const formatDate = (value?: string | Date | null) => {
@@ -52,11 +54,11 @@ const ProfileSettingsPage = async () => {
   const rows: Array<{
     icon: typeof UserRound;
     label: string;
-    value: string;
+    value: ReactNode;
   }> = [
-    { icon: UserRound, label: "Full name", value: name },
-    { icon: Mail, label: "Email address", value: email },
-    { icon: ShieldCheck, label: "Role", value: roleLabel },
+    { icon: UserRound, label: "Full name", value: user?.name ?? <T k="Pizza Lover" /> },
+    { icon: Mail, label: "Email address", value: user?.email ?? <T k="No email" /> },
+    { icon: ShieldCheck, label: "Role", value: <T k={roleLabel} /> },
     { icon: CalendarDays, label: "Member since", value: formatDate(createdAt) },
   ];
 
@@ -66,11 +68,10 @@ const ProfileSettingsPage = async () => {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-            Profile Settings
+            <T k="Profile Settings" />
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm">
-            View your account details. Use the button below to update your
-            name or profile image.
+            <T k="View your account details. Use the button below to update your name or profile image." />
           </p>
         </div>
         <Link
@@ -78,7 +79,7 @@ const ProfileSettingsPage = async () => {
           className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to Overview
+          <T k="Back to Overview" />
         </Link>
       </div>
 
@@ -86,9 +87,11 @@ const ProfileSettingsPage = async () => {
         {/* Profile card */}
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="font-heading">My Profile</CardTitle>
+            <CardTitle className="font-heading">
+              <T k="My Profile" />
+            </CardTitle>
             <CardDescription>
-              Your personal information as a PizzaHub customer.
+              <T k="Your personal information as a PizzaHub customer." />
             </CardDescription>
             <CardAction>
               <EditProfileDialog
@@ -100,7 +103,7 @@ const ProfileSettingsPage = async () => {
                     className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
                   >
                     <Pencil aria-hidden="true" />
-                    Edit Profile
+                    <T k="Edit Profile" />
                   </Button>
                 }
               />
@@ -124,22 +127,27 @@ const ProfileSettingsPage = async () => {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-heading truncate text-xl font-bold">
-                    {name}
+                    {user?.name ?? <T k="Pizza Lover" />}
                   </h2>
                   {emailVerified && (
-                    <BadgeCheck
-                      className="text-success size-4 shrink-0"
-                      aria-label="Verified email"
-                    />
+                    <>
+                      <BadgeCheck
+                        className="text-success size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">
+                        <T k="Verified email" />
+                      </span>
+                    </>
                   )}
                 </div>
                 <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
                   <Mail className="size-3.5" aria-hidden="true" />
-                  {email}
+                  {user?.email ?? <T k="No email" />}
                 </p>
                 <Badge variant="secondary" className="mt-2">
                   <ShieldCheck aria-hidden="true" />
-                  {roleLabel}
+                  <T k={roleLabel} />
                 </Badge>
               </div>
             </div>
@@ -158,7 +166,7 @@ const ProfileSettingsPage = async () => {
                     </span>
                     <div className="min-w-0">
                       <dt className="text-muted-foreground text-xs">
-                        {row.label}
+                        <T k={row.label} />
                       </dt>
                       <dd className="font-medium wrap-break-words">{row.value}</dd>
                     </div>
@@ -178,39 +186,49 @@ const ProfileSettingsPage = async () => {
               aria-hidden="true"
             />
             <CardHeader>
-              <CardTitle className="font-heading">Account</CardTitle>
+              <CardTitle className="font-heading">
+                <T k="Account" />
+              </CardTitle>
               <CardDescription>
-                Your PizzaHub account status.
+                <T k="Your PizzaHub account status." />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Status</span>
+                <span className="text-muted-foreground">
+                  <T k="Status" />
+                </span>
                 <span className="bg-success/10 text-success inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1 ring-success/30">
                   <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-                  Active
+                  <T k="Active" />
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Email verified</span>
+                <span className="text-muted-foreground">
+                  <T k="Email verified" />
+                </span>
                 <span className="font-medium">
-                  {emailVerified ? "Yes" : "No"}
+                  {emailVerified ? <T k="Yes" /> : <T k="No" />}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Role</span>
-                <span className="font-medium">{roleLabel}</span>
+                <span className="text-muted-foreground">
+                  <T k="Role" />
+                </span>
+                <span className="font-medium">
+                  <T k={roleLabel} />
+                </span>
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-heading">Need to change something?</CardTitle>
+              <CardTitle className="font-heading">
+                <T k="Need to change something?" />
+              </CardTitle>
               <CardDescription>
-                Only your name and profile image can be edited from here. Your
-                role, blocked status, and subscription are managed by the
-                platform and cannot be changed through your profile.
+                <T k="Only your name and profile image can be edited from here. Your role, blocked status, and subscription are managed by the platform and cannot be changed through your profile." />
               </CardDescription>
             </CardHeader>
           </Card>

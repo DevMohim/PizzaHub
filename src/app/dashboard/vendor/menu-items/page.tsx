@@ -5,6 +5,7 @@ import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getMenuItemsByEmail } from "@/lib/api/menuItems";
 import MenuItemCard from "@/components/dashboard/MenuItemCard";
+import T from "@/components/i18n/T";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -54,11 +55,10 @@ const MenuItemsPage = async () => {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-            My Menu Items
+            <T k="My Menu Items" />
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm">
-            Manage your pizza listings. New items are reviewed by an admin
-            before they appear on the menu.
+            <T k="Manage your pizza listings. New items are reviewed by an admin before they appear on the menu." />
           </p>
         </div>
         <Link
@@ -69,7 +69,7 @@ const MenuItemsPage = async () => {
           )}
         >
           <Plus aria-hidden="true" />
-          Add Menu Item
+          <T k="Add Menu Item" />
         </Link>
       </div>
 
@@ -89,7 +89,7 @@ const MenuItemsPage = async () => {
                 {stat.value}
               </p>
               <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
-                {stat.label}
+                <T k={stat.label} />
               </p>
             </div>
           ))}
@@ -100,8 +100,12 @@ const MenuItemsPage = async () => {
       {errorMessage && (
         <Alert variant="destructive" className="mb-6">
           <AlertCircle />
-          <AlertTitle>Something went wrong</AlertTitle>
-          <AlertDescription>{errorMessage}</AlertDescription>
+          <AlertTitle>
+            <T k="Something went wrong" />
+          </AlertTitle>
+          <AlertDescription>
+            <T k={errorMessage} />
+          </AlertDescription>
         </Alert>
       )}
 
@@ -112,9 +116,11 @@ const MenuItemsPage = async () => {
             <EmptyMedia variant="icon">
               <Plus />
             </EmptyMedia>
-            <EmptyTitle>No menu items yet</EmptyTitle>
+            <EmptyTitle>
+              <T k="No menu items yet" />
+            </EmptyTitle>
             <EmptyDescription>
-              Create your first pizza listing to start reaching customers.
+              <T k="Create your first pizza listing to start reaching customers." />
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -126,7 +132,7 @@ const MenuItemsPage = async () => {
               )}
             >
               <Plus aria-hidden="true" />
-              Add Menu Item
+              <T k="Add Menu Item" />
             </Link>
           </EmptyContent>
         </Empty>

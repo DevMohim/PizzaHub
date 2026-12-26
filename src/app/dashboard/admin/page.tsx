@@ -11,6 +11,7 @@ import {
   UsersRound,
   User2,
 } from "lucide-react";
+import T from "@/components/i18n/T";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile, getAllUser } from "@/lib/api/users";
@@ -65,7 +66,9 @@ function StatCard({ label, value, icon: Icon, tone }: StatCardProps) {
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <p className="truncate font-sans text-sm text-stone-500">{label}</p>
+          <p className="truncate font-sans text-sm text-stone-500">
+            <T k={label} />
+          </p>
           <p className="font-heading text-2xl font-bold text-stone-900">
             {value.toLocaleString()}
           </p>
@@ -145,11 +148,13 @@ export default async function AdminOverviewPage() {
     <div className="min-h-screen bg-[#FFF8EF] p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-bold text-stone-900 sm:text-3xl">
-          Admin Overview
+          <T k="Admin Overview" />
         </h1>
         <p className="mt-1 font-sans text-sm text-stone-600">
-          Welcome, {profile.name}. Platform summary for users, vendors, menu
-          items, and transactions.
+          <T
+            k="Welcome, {name}. Platform summary for users, vendors, menu items, and transactions."
+            vars={{ name: profile.name }}
+          />
         </p>
       </div>
 
@@ -169,17 +174,20 @@ export default async function AdminOverviewPage() {
         <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-heading text-lg font-semibold text-stone-900">
-              {pendingCount} menu items waiting for review
+              <T
+                k="{count} menu items waiting for review"
+                vars={{ count: pendingCount }}
+              />
             </p>
             <p className="font-sans text-sm text-stone-600">
-              Vendor submissions need your approval before they appear publicly.
+              <T k="Vendor submissions need your approval before they appear publicly." />
             </p>
           </div>
           <Link
             href="/dashboard/admin/menu-items"
             className="inline-flex items-center whitespace-nowrap rounded-xl bg-(image:--gradient-primary) px-5 py-2.5 font-heading text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
-            Review now
+            <T k="Review now" />
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </CardContent>
@@ -199,10 +207,10 @@ export default async function AdminOverviewPage() {
                 </CardHeader>
                 <CardContent className="space-y-1">
                   <CardTitle className="font-heading text-base text-stone-900">
-                    {link.title}
+                    <T k={link.title} />
                   </CardTitle>
                   <p className="font-sans text-sm text-stone-500">
-                    {link.description}
+                    <T k={link.description} />
                   </p>
                 </CardContent>
               </Card>

@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { createOrder } from "@/lib/actions/orders";
 import { useSession } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { CreateOrderInput } from "@/types/order.type";
 
 export interface OrderFormErrors {
@@ -60,6 +61,7 @@ const PaymentsDialog = ({
   price,
   onValidationFail,
 }: PaymentsDialogProps) => {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [card, setCard] = useState(EMPTY_CARD);
@@ -72,10 +74,10 @@ const PaymentsDialog = ({
     const errors: OrderFormErrors = {};
 
     if (!orderData.deliveryDate?.trim()) {
-      errors.deliveryDate = "Delivery date is required";
+      errors.deliveryDate = t("Delivery date is required");
     }
     if (!orderData.deliveryAddress?.trim()) {
-      errors.deliveryAddress = "Delivery address is required";
+      errors.deliveryAddress = t("Delivery address is required");
     }
 
     onValidationFail(errors);
@@ -87,7 +89,11 @@ const PaymentsDialog = ({
     }
 
     if (user.role !== "customer") {
-      toast.error(`${user.role?.toUpperCase() ?? "User"} cannot place orders`);
+      toast.error(
+        t("{role} cannot place orders", {
+          role: user.role?.toUpperCase() ?? t("User"),
+        }),
+      );
       return;
     }
 
@@ -101,10 +107,11 @@ const PaymentsDialog = ({
 
   const validateCard = () => {
     const errors: CardErrors = {};
-    if (!card.name.trim()) errors.name = "Name on card is required";
-    if (!card.number.replace(/\s/g, "")) errors.number = "Card number is required";
-    if (!card.expiry.trim()) errors.expiry = "Expiry is required";
-    if (!card.cvc.trim()) errors.cvc = "CVC is required";
+    if (!card.name.trim()) errors.name = t("Name on card is required");
+    if (!card.number.replace(/\s/g, ""))
+      errors.number = t("Card number is required");
+    if (!card.expiry.trim()) errors.expiry = t("Expiry is required");
+    if (!card.cvc.trim()) errors.cvc = t("CVC is required");
 
     setCardErrors(errors);
     return Object.keys(errors).length === 0;
@@ -117,12 +124,14 @@ const PaymentsDialog = ({
 
     try {
       await createOrder(orderData);
-      toast.success("Order placed successfully. Waiting for vendor approval.");
+      toast.success(
+        t("Order placed successfully. Waiting for vendor approval."),
+      );
       setOpen(false);
       router.push("/dashboard/customer/orders");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not place order",
+        error instanceof Error ? t(error.message) : t("Could not place order"),
       );
     } finally {
       setIsSubmitting(false);
@@ -137,23 +146,23 @@ const PaymentsDialog = ({
         onClick={handleOpen}
         className="h-11 w-full cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
       >
-        Place Order · ${price.toFixed(2)}
+        {t("Place Order · {price}", { price: `$${price.toFixed(2)}` })}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex items-center justify-between pr-6">
-              <DialogTitle>Checkout</DialogTitle>
+              <DialogTitle>{t("Checkout")}</DialogTitle>
               <Badge
                 variant="outline"
                 className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
               >
-                Test mode
+                {t("Test mode")}
               </Badge>
             </div>
             <DialogDescription>
-              Demo checkout — no real payment will be processed.
+              {t("Demo checkout — no real payment will be processed.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -163,7 +172,7 @@ const PaymentsDialog = ({
               <div>
                 <p className="font-heading text-sm font-semibold">{itemName}</p>
                 <p className="text-muted-foreground mt-0.5 text-xs">
-                  Delivery order
+                  {t("Delivery order")}
                 </p>
               </div>
               <p className="font-heading text-base font-bold tabular-nums">
@@ -175,20 +184,22 @@ const PaymentsDialog = ({
 
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground shrink-0">Delivery date</dt>
+                <dt className="text-muted-foreground shrink-0">
+                  {t("Delivery date")}
+                </dt>
                 <dd className="text-right font-medium">
                   {orderData.deliveryDate || "—"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground shrink-0">Address</dt>
+                <dt className="text-muted-foreground shrink-0">{t("Address")}</dt>
                 <dd className="text-right font-medium">
                   {orderData.deliveryAddress || "—"}
                 </dd>
               </div>
               {orderData.message ? (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground shrink-0">Note</dt>
+                  <dt className="text-muted-foreground shrink-0">{t("Note")}</dt>
                   <dd className="text-right font-medium">{orderData.message}</dd>
                 </div>
               ) : null}
@@ -200,7 +211,7 @@ const PaymentsDialog = ({
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <CreditCard className="size-4" aria-hidden="true" />
-                Pay with card
+                {t("Pay with card")}
               </p>
               <div className="flex items-center gap-1">
                 <Badge variant="outline" className="px-1.5 text-[10px]">
@@ -216,12 +227,12 @@ const PaymentsDialog = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="card-name">Name on card</Label>
+              <Label htmlFor="card-name">{t("Name on card")}</Label>
               <Input
                 id="card-name"
                 name="cardName"
                 autoComplete="cc-name"
-                placeholder="Full name on card"
+                placeholder={t("Full name on card")}
                 className="h-10"
                 aria-invalid={!!cardErrors.name}
                 value={card.name}
@@ -231,7 +242,7 @@ const PaymentsDialog = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="card-number">Card number</Label>
+              <Label htmlFor="card-number">{t("Card number")}</Label>
               <Input
                 id="card-number"
                 name="cardNumber"
@@ -250,7 +261,7 @@ const PaymentsDialog = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="card-expiry">Expiry</Label>
+                <Label htmlFor="card-expiry">{t("Expiry")}</Label>
                 <Input
                   id="card-expiry"
                   name="cardExpiry"
@@ -290,7 +301,7 @@ const PaymentsDialog = ({
 
           <DialogFooter className="sm:justify-between">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-muted-foreground text-xs">Total</span>
+              <span className="text-muted-foreground text-xs">{t("Total")}</span>
               <span className="font-heading text-lg font-bold tabular-nums">
                 ${price.toFixed(2)}
               </span>
@@ -303,7 +314,7 @@ const PaymentsDialog = ({
                 onClick={() => setOpen(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="button"
@@ -314,12 +325,12 @@ const PaymentsDialog = ({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="animate-spin" />
-                    Processing...
+                    {t("Processing...")}
                   </>
                 ) : (
                   <>
                     <Lock className="size-4" aria-hidden="true" />
-                    Pay ${price.toFixed(2)}
+                    {t("Pay {price}", { price: `$${price.toFixed(2)}` })}
                   </>
                 )}
               </Button>

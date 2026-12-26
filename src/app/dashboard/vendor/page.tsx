@@ -31,6 +31,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import T from "@/components/i18n/T";
 import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
@@ -109,11 +110,14 @@ const VendorDashboardPage = async () => {
           </Avatar>
           <div>
             <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-              Welcome back, {profile.businessName} 👋
+              <T
+                k="Welcome back, {businessName} 👋"
+                vars={{ businessName: profile.businessName }}
+              />
             </h1>
             <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
               <Store className="size-3.5" aria-hidden="true" />
-              {profile.businessName || "Your restaurant"}
+              {profile.businessName || <T k="Your restaurant" />}
             </p>
           </div>
         </div>
@@ -126,7 +130,7 @@ const VendorDashboardPage = async () => {
           )}
         >
           <Plus aria-hidden="true" />
-          Add Menu Item
+          <T k="Add Menu Item" />
         </Link>
       </div>
 
@@ -138,7 +142,9 @@ const VendorDashboardPage = async () => {
             <Card key={stat.label} className="py-4">
               <CardContent className="flex items-start justify-between gap-3 px-4">
                 <div className="min-w-0">
-                  <p className="text-muted-foreground text-sm">{stat.label}</p>
+                  <p className="text-muted-foreground text-sm">
+                    <T k={stat.label} />
+                  </p>
                   <p className="font-heading mt-1 text-3xl font-bold">
                     {stat.value}
                   </p>
@@ -161,9 +167,11 @@ const VendorDashboardPage = async () => {
       <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="font-heading">Orders This Week</CardTitle>
+            <CardTitle className="font-heading">
+              <T k="Orders This Week" />
+            </CardTitle>
             <CardDescription>
-              Daily order volume across the last 7 days
+              <T k="Daily order volume across the last 7 days" />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -187,17 +195,22 @@ const VendorDashboardPage = async () => {
                     : "text-muted-foreground bg-muted",
                 )}
               >
-                {isPremium ? "Premium" : "Free Plan"}
+                {isPremium ? "Premium" : <T k="Free Plan" />}
               </Badge>
             </CardAction>
             <CardTitle className="font-heading flex items-center gap-2">
               <Crown className="text-warning size-5" aria-hidden="true" />
-              Current Plan
+              <T k="Current Plan" />
             </CardTitle>
             <CardDescription>
-              {isPremium
-                ? "Unlimited active menu items and Premium benefits."
-                : `Free vendors can publish up to ${FREE_ACTIVE_LIMIT} active menu items.`}
+              {isPremium ? (
+                <T k="Unlimited active menu items and Premium benefits." />
+              ) : (
+                <T
+                  k="Free vendors can publish up to {limit} active menu items."
+                  vars={{ limit: FREE_ACTIVE_LIMIT }}
+                />
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -214,18 +227,25 @@ const VendorDashboardPage = async () => {
                   className="text-success size-4"
                   aria-hidden="true"
                 />
-                {isPremium
-                  ? "Unlimited active menu items"
-                  : `Up to ${FREE_ACTIVE_LIMIT} active menu items`}
+                {isPremium ? (
+                  <T k="Unlimited active menu items" />
+                ) : (
+                  <T
+                    k="Up to {limit} active menu items"
+                    vars={{ limit: FREE_ACTIVE_LIMIT }}
+                  />
+                )}
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2
                   className="text-success size-4"
                   aria-hidden="true"
                 />
-                {isPremium
-                  ? "Featured placement on homepage"
-                  : "Standard menu placement"}
+                {isPremium ? (
+                  <T k="Featured placement on homepage" />
+                ) : (
+                  <T k="Standard menu placement" />
+                )}
               </li>
               <li
                 className={cn(
@@ -243,7 +263,7 @@ const VendorDashboardPage = async () => {
                     ✕
                   </span>
                 )}
-                Premium badge &amp; featured placement
+                <T k="Premium badge & featured placement" />
               </li>
             </ul>
 
@@ -257,7 +277,11 @@ const VendorDashboardPage = async () => {
                 isPremium && "pointer-events-none opacity-60",
               )}
             >
-              {isPremium ? "Already Premium" : "Upgrade to Premium"}
+              {isPremium ? (
+                <T k="Already Premium" />
+              ) : (
+                <T k="Upgrade to Premium" />
+              )}
               <ArrowUpRight aria-hidden="true" />
             </Link>
           </CardContent>
@@ -268,16 +292,18 @@ const VendorDashboardPage = async () => {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="font-heading">Recent Orders</CardTitle>
+            <CardTitle className="font-heading">
+              <T k="Recent Orders" />
+            </CardTitle>
             <CardDescription>
-              Latest customer orders for your items
+              <T k="Latest customer orders for your items" />
             </CardDescription>
             <CardAction>
               <Link
                 href="/dashboard/vendor/orders"
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                View all
+                <T k="View all" />
                 <ArrowUpRight aria-hidden="true" />
               </Link>
             </CardAction>
@@ -285,7 +311,7 @@ const VendorDashboardPage = async () => {
           <CardContent>
             {recentOrders.length === 0 ? (
               <p className="text-muted-foreground py-6 text-center text-sm">
-                এখনো কোনো order আসেনি।
+                <T k="No orders yet." />
               </p>
             ) : (
               <>
@@ -295,16 +321,16 @@ const VendorDashboardPage = async () => {
                     <thead>
                       <tr className="border-border border-b text-left">
                         <th className="text-muted-foreground pr-4 pb-2 font-medium">
-                          Item
+                          <T k="Item" />
                         </th>
                         <th className="text-muted-foreground pr-4 pb-2 font-medium">
-                          Customer
+                          <T k="Customer" />
                         </th>
                         <th className="text-muted-foreground pr-4 pb-2 font-medium">
-                          Delivery
+                          <T k="Delivery" />
                         </th>
                         <th className="text-muted-foreground pb-2 text-right font-medium">
-                          Status
+                          <T k="Status" />
                         </th>
                       </tr>
                     </thead>
@@ -335,7 +361,7 @@ const VendorDashboardPage = async () => {
                                 className="bg-current size-1.5 rounded-full"
                                 aria-hidden="true"
                               />
-                              {order.status}
+                              <T k={getOrderStatusStyle(order.status).label} />
                             </span>
                           </td>
                         </tr>
@@ -367,7 +393,7 @@ const VendorDashboardPage = async () => {
                             getOrderStatusStyle(order.status).className,
                           )}
                         >
-                          {order.status}
+                          <T k={getOrderStatusStyle(order.status).label} />
                         </span>
                       </div>
                       <p className="text-muted-foreground mt-2 truncate text-xs">
@@ -383,9 +409,11 @@ const VendorDashboardPage = async () => {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading">Items by Category</CardTitle>
+            <CardTitle className="font-heading">
+              <T k="Items by Category" />
+            </CardTitle>
             <CardDescription>
-              How your menu is distributed across categories
+              <T k="How your menu is distributed across categories" />
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -18,10 +18,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { cancelOrder } from "@/lib/actions/orders";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { IOrder } from "@/types/order.type";
 
 const CancelOrderBtn = ({ order }: { order: IOrder }) => {
+  const { t } = useLanguage();
   const router = useRouter();
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -31,11 +33,13 @@ const CancelOrderBtn = ({ order }: { order: IOrder }) => {
     try {
       // Token apiFetch নিজেই পাঠায়। id হবে order._id, itemId নয়।
       await cancelOrder(order._id);
-      toast.success("Order deleted");
+      toast.success(t("Order deleted"));
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not cancel the order",
+        error instanceof Error
+          ? t(error.message)
+          : t("Could not cancel the order"),
       );
     } finally {
       setIsCancelling(false);
@@ -54,7 +58,7 @@ const CancelOrderBtn = ({ order }: { order: IOrder }) => {
             )}
           >
             <XCircle aria-hidden="true" />
-            Cancel order
+            {t("Cancel order")}
           </button>
         }
       />
@@ -63,15 +67,16 @@ const CancelOrderBtn = ({ order }: { order: IOrder }) => {
           <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Cancel Order?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Cancel Order?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete your pending order. This cannot be
-            undone.
+            {t(
+              "This will permanently delete your pending order. This cannot be undone.",
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline" className="cursor-pointer">
-            Keep order
+            {t("Keep order")}
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
@@ -79,7 +84,7 @@ const CancelOrderBtn = ({ order }: { order: IOrder }) => {
             disabled={isCancelling}
             onClick={handleCancelOrder}
           >
-            {isCancelling ? "Deleting..." : "Confirm"}
+            {isCancelling ? t("Deleting...") : t("Confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

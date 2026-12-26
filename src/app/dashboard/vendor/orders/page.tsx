@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table";
 import StatusCapsule from "@/components/shared/StatusCapsule";
 import ActionBtns from "@/components/vendor/ActionBtns";
+import T from "@/components/i18n/T";
 import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
@@ -103,12 +104,10 @@ const OrderPage = async () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-          Customer Orders
+          <T k="Customer Orders" />
         </h1>
         <p className="text-muted-foreground mt-1.5 text-sm">
-          Review and manage orders placed for your menu items. Accept or reject
-          pending orders, then mark accepted orders as shipped once they are
-          ready.
+          <T k="Review and manage orders placed for your menu items. Accept or reject pending orders, then mark accepted orders as shipped once they are ready." />
         </p>
       </div>
 
@@ -135,7 +134,7 @@ const OrderPage = async () => {
                 </span>
               </div>
               <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
-                {stat.label}
+                <T k={stat.label} />
               </p>
             </div>
           );
@@ -146,11 +145,20 @@ const OrderPage = async () => {
         <Card className="gap-0 py-0">
           <div className="border-border flex flex-col gap-1 border-b px-4 py-4">
             <h2 className="font-heading text-base font-medium">
-              Orders for your items
+              <T k="Orders for your items" />
             </h2>
             <p className="text-muted-foreground text-sm">
-              {total} orders · {pending} pending · {accepted} accepted ·{" "}
-              {shipped} shipped · {delivered} delivered · {rejected} rejected
+              <T
+                k="{total} orders · {pending} pending · {accepted} accepted · {shipped} shipped · {delivered} delivered · {rejected} rejected"
+                vars={{
+                  total,
+                  pending,
+                  accepted,
+                  shipped,
+                  delivered,
+                  rejected,
+                }}
+              />
             </p>
           </div>
 
@@ -159,22 +167,22 @@ const OrderPage = async () => {
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4 text-xs tracking-wide uppercase">
-                  Customer
+                  <T k="Customer" />
                 </TableHead>
                 <TableHead className="text-xs tracking-wide uppercase">
-                  Item
+                  <T k="Item" />
                 </TableHead>
                 <TableHead className="text-xs tracking-wide uppercase">
-                  Delivery
+                  <T k="Delivery" />
                 </TableHead>
                 <TableHead className="text-xs tracking-wide uppercase">
-                  Message
+                  <T k="Message" />
                 </TableHead>
                 <TableHead className="text-xs tracking-wide uppercase">
-                  Status
+                  <T k="Status" />
                 </TableHead>
                 <TableHead className="pr-4 text-right text-xs tracking-wide uppercase">
-                  Actions
+                  <T k="Actions" />
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -317,7 +325,9 @@ const OrderPage = async () => {
 
                   <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
                     <div className="text-muted-foreground text-xs">
-                      <p>Delivery {formatDate(order.deliveryDate)}</p>
+                      <p>
+                        <T k="Delivery" /> {formatDate(order.deliveryDate)}
+                      </p>
                       <p className="mt-0.5 wrap-break-words">
                         {order.deliveryAddress}
                       </p>
@@ -340,10 +350,10 @@ const OrderPage = async () => {
             </span>
             <div className="space-y-1">
               <h2 className="font-heading text-base font-semibold">
-                No orders yet
+                <T k="No orders yet" />
               </h2>
               <p className="text-muted-foreground text-sm">
-                Orders placed for your menu items will appear here.
+                <T k="Orders placed for your menu items will appear here." />
               </p>
             </div>
           </CardContent>

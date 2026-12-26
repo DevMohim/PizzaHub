@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateUser } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useRouter } from "next/navigation";
 
 
@@ -37,6 +38,7 @@ interface EditProfileDialogProps {
  * here — only `name` and `image` are sent to the server.
  */
 const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
+  const { t } = useLanguage();
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [open, setOpen] = useState(false);
@@ -73,7 +75,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
     if (!file.type.startsWith("image/")) {
       setFieldErrors((prev) => ({
         ...prev,
-        image: "Please choose an image file.",
+        image: t("Please choose an image file."),
       }));
       return;
     }
@@ -81,7 +83,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
     if (file.size > MAX_IMAGE_SIZE) {
       setFieldErrors((prev) => ({
         ...prev,
-        image: "Image must be 10 MB or smaller.",
+        image: t("Image must be 10 MB or smaller."),
       }));
       return;
     }
@@ -106,7 +108,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
-    if (!name.trim()) errors.name = "Name is required.";
+    if (!name.trim()) errors.name = t("Name is required.");
     return errors;
   };
 
@@ -126,7 +128,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
     const result = await response.json();
 
     if (!response.ok || !result.imageUrl) {
-      throw new Error(result.message || "Image upload failed");
+      throw new Error(result.message || t("Image upload failed"));
     }
 
     return result.imageUrl as string;
@@ -138,7 +140,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
     const errors = validate();
     setFieldErrors(errors);
     if (Object.values(errors).some(Boolean)) {
-      toast.error("Please fix the highlighted fields");
+      toast.error(t("Please fix the highlighted fields"));
       return;
     }
 
@@ -156,13 +158,13 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
         image: imageUrl ?? undefined,
       });
 
-      toast.success("Profile updated");
+      toast.success(t("Profile updated"));
       resetForm();
       setOpen(false);
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Something went wrong.",
+        error instanceof Error ? t(error.message) : t("Something went wrong."),
       );
     } finally {
       setIsSaving(false);
@@ -177,7 +179,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
             trigger
           ) : (
             <Button type="button" size="sm" className="cursor-pointer">
-              {trigger ?? "Edit Profile"}
+              {trigger ?? t("Edit Profile")}
             </Button>
           )
         }
@@ -185,23 +187,24 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit profile</DialogTitle>
+          <DialogTitle>{t("Edit profile")}</DialogTitle>
           <DialogDescription>
-            Update your display name and profile image. Your role, blocked
-            status, and subscription cannot be changed here.
+            {t(
+              "Update your display name and profile image. Your role, blocked status, and subscription cannot be changed here.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSave} className="space-y-5" noValidate>
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="profile-name">Full name</Label>
+            <Label htmlFor="profile-name">{t("Full name")}</Label>
             <Input
               id="profile-name"
               name="name"
               type="text"
               required
-              placeholder="Your name"
+              placeholder={t("Your name")}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -217,7 +220,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
 
           {/* Email (read-only) */}
           <div className="space-y-2">
-            <Label htmlFor="profile-email">Email address</Label>
+            <Label htmlFor="profile-email">{t("Email address")}</Label>
             <Input
               id="profile-email"
               type="email"
@@ -227,13 +230,13 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
               className="h-10"
             />
             <p className="text-muted-foreground text-xs">
-              Your email cannot be changed here.
+              {t("Your email cannot be changed here.")}
             </p>
           </div>
 
           {/* Image */}
           <div className="space-y-2">
-            <Label htmlFor="profile-image">Profile image</Label>
+            <Label htmlFor="profile-image">{t("Profile image")}</Label>
             <Label
               htmlFor="profile-image"
               className={
@@ -247,22 +250,22 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imagePreviewUrl}
-                    alt="Profile preview"
+                    alt={t("Profile preview")}
                     className="size-14 shrink-0 rounded-md object-cover"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
-                      {image?.name ?? "Current image"}
+                      {image?.name ?? t("Current image")}
                     </span>
                     <span className="text-muted-foreground block text-xs">
-                      Click to change image
+                      {t("Click to change image")}
                     </span>
                   </span>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Remove selected image"
+                    aria-label={t("Remove selected image")}
                     onClick={handleRemoveImage}
                     className="text-muted-foreground"
                   >
@@ -273,7 +276,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
                 <>
                   <ImagePlus className="text-muted-foreground size-5" />
                   <span className="text-muted-foreground text-sm">
-                    Click to upload a JPG, PNG or WEBP
+                    {t("Click to upload a JPG, PNG or WEBP")}
                   </span>
                 </>
               )}
@@ -300,7 +303,7 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
               disabled={isSaving}
               className="cursor-pointer"
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"
@@ -310,10 +313,10 @@ const EditProfileDialog = ({ user, trigger }: EditProfileDialogProps) => {
               {isSaving ? (
                 <>
                   <Loader2 className="animate-spin" />
-                  Saving…
+                  {t("Saving…")}
                 </>
               ) : (
-                "Save changes"
+                t("Save changes")
               )}
             </Button>
           </DialogFooter>

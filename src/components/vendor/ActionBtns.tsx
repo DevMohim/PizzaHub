@@ -11,11 +11,13 @@ import {
   updateRejectOrder,
   updateShippedOrder,
 } from "@/lib/actions/orders";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 type BusyAction = "accept" | "reject" | "ship" | null;
 
 const ActionBtns = ({ order }: { order: IOrder }) => {
   const router = useRouter();
+  const { t } = useLanguage();
   const [busy, setBusy] = useState<BusyAction>(null);
 
   const run = async (
@@ -30,7 +32,7 @@ const ActionBtns = ({ order }: { order: IOrder }) => {
       toast.success(successMsg);
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : fallbackError);
+      toast.error(error instanceof Error ? t(error.message) : fallbackError);
     } finally {
       setBusy(null);
     }
@@ -46,24 +48,34 @@ const ActionBtns = ({ order }: { order: IOrder }) => {
           size="sm"
           className="cursor-pointer"
           onClick={() =>
-            run("reject", updateRejectOrder, "Order rejected", "Failed to reject order")
+            run(
+              "reject",
+              updateRejectOrder,
+              t("Order rejected"),
+              t("Failed to reject order"),
+            )
           }
           disabled={busy !== null}
         >
           <XCircle aria-hidden="true" />
-          {busy === "reject" ? "Rejecting..." : "Reject"}
+          {busy === "reject" ? t("Rejecting...") : t("Reject")}
         </Button>
         <Button
           type="button"
           size="sm"
           className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
           onClick={() =>
-            run("accept", updateAcceptedOrder, "Order approved", "Failed to approve order")
+            run(
+              "accept",
+              updateAcceptedOrder,
+              t("Order approved"),
+              t("Failed to approve order"),
+            )
           }
           disabled={busy !== null}
         >
           <CookingPot aria-hidden="true" />
-          {busy === "accept" ? "Approving..." : "Approve"}
+          {busy === "accept" ? t("Approving...") : t("Approve")}
         </Button>
       </div>
     );
@@ -77,12 +89,17 @@ const ActionBtns = ({ order }: { order: IOrder }) => {
         size="sm"
         className="cursor-pointer bg-(image:--gradient-primary) text-white hover:opacity-90"
         onClick={() =>
-          run("ship", updateShippedOrder, "Order marked as shipped", "Failed to mark as shipped")
+          run(
+            "ship",
+            updateShippedOrder,
+            t("Order marked as shipped"),
+            t("Failed to mark as shipped"),
+          )
         }
         disabled={busy !== null}
       >
         <Truck aria-hidden="true" />
-        {busy === "ship" ? "Shipping..." : "Mark as Shipped"}
+        {busy === "ship" ? t("Shipping...") : t("Mark as Shipped")}
       </Button>
     );
   }

@@ -11,6 +11,7 @@ import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMenuItemsById } from "@/lib/api/menuItems";
 import type { IMenuItem } from "@/types/menuItem.type";
 import ItemGallery from "@/components/browse/ItemGallery";
+import T from "@/components/i18n/T";
 import OrderForm from "@/components/customer/OrderForm";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -59,15 +60,19 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
         <Alert variant="destructive">
           <AlertCircle />
-          <AlertTitle>Couldn&apos;t load the item</AlertTitle>
-          <AlertDescription>{errorMessage}</AlertDescription>
+          <AlertTitle>
+            <T k="Couldn't load the item" />
+          </AlertTitle>
+          <AlertDescription>
+            <T k={errorMessage} />
+          </AlertDescription>
         </Alert>
         <Link
           href="/browse-menu"
           className={cn(buttonVariants({ variant: "outline" }), "mt-6")}
         >
           <ArrowLeft />
-          Back to Browse Menu
+          <T k="Back to Browse Menu" />
         </Link>
       </div>
     );
@@ -81,10 +86,11 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
             <EmptyMedia variant="icon">
               <ShoppingBag />
             </EmptyMedia>
-            <EmptyTitle>Item not found</EmptyTitle>
+            <EmptyTitle>
+              <T k="Item not found" />
+            </EmptyTitle>
             <EmptyDescription>
-              This menu item doesn&apos;t exist or may have been removed by the
-              vendor.
+              <T k="This menu item doesn't exist or may have been removed by the vendor." />
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -96,7 +102,7 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
               )}
             >
               <ArrowLeft />
-              Back to Browse Menu
+              <T k="Back to Browse Menu" />
             </Link>
           </EmptyContent>
         </Empty>
@@ -120,7 +126,7 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
             className="text-muted-foreground hover:text-primary flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Browse Menu
+            <T k="Browse Menu" />
           </Link>
           <span className="text-muted-foreground" aria-hidden="true">
             /
@@ -138,21 +144,27 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
           <ItemGallery images={galleryImages} alt={item.itemName} />
 
           <section>
-            <h2 className="font-heading text-lg font-semibold">Description</h2>
+            <h2 className="font-heading text-lg font-semibold">
+              <T k="Description" />
+            </h2>
             <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
               {item.description}
             </p>
           </section>
 
           <section className="border-border bg-card rounded-2xl border p-4 shadow-xs">
-            <h2 className="font-heading text-lg font-semibold">Vendor</h2>
+            <h2 className="font-heading text-lg font-semibold">
+              <T k="Vendor" />
+            </h2>
             <div className="mt-3 flex items-center gap-3">
               <span className="bg-accent text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
                 <Store className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">
-                  {item.vendorName || item.vendorEmail || "Local Pizzeria"}
+                  {item.vendorName || item.vendorEmail || (
+                    <T k="Local Pizzeria" />
+                  )}
                 </p>
                 <p className="text-muted-foreground flex items-center gap-1 text-xs">
                   <MapPin className="size-3.5" aria-hidden="true" />
@@ -167,9 +179,11 @@ const ItemDetailsPage = async ({ params }: ItemDetailsPageProps) => {
         <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{getCategoryLabel(item.category)}</Badge>
+              <Badge variant="outline">
+                <T k={getCategoryLabel(item.category)} />
+              </Badge>
               <Badge className="bg-success/10 text-success ring-success/30 ring-1">
-                Available
+                <T k="Available" />
               </Badge>
             </div>
 

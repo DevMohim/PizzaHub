@@ -16,6 +16,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import StatusCapsule from "@/components/shared/StatusCapsule";
+import T from "@/components/i18n/T";
 import CancelOrderBtn from "@/components/customer/CancelOrderBtn";
 import MarkDeliveredBtn from "@/components/customer/MarkDeliveredBtn";
 import ReviewDialog from "@/components/customer/ReviewDialog";
@@ -32,10 +33,10 @@ const formatDate = (value?: string) =>
 
 /** Read-only stars row for an existing review. */
 const ReviewStars = ({ rating }: { rating: number }) => (
-  <div
-    className="flex items-center gap-0.5"
-    aria-label={`Rated ${rating} out of 5 stars`}
-  >
+  <div className="flex items-center gap-0.5">
+    <span className="sr-only">
+      <T k="Rated {rating} out of 5 stars" vars={{ rating }} />
+    </span>
     {Array.from({ length: 5 }).map((_, index) => (
       <Star
         key={index}
@@ -56,7 +57,7 @@ const ReviewSummary = ({ review }: { review: IReview }) => (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <ReviewStars rating={review.rating} />
       <span className="text-success text-xs font-medium">
-        Your review is live
+        <T k="Your review is live" />
       </span>
     </div>
     <p className="text-sm">{review.comment}</p>
@@ -109,7 +110,9 @@ const OrderCard = ({ order }: { order: IOrder }) => {
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-muted-foreground text-xs">Delivery date</p>
+              <p className="text-muted-foreground text-xs">
+                <T k="Delivery date" />
+              </p>
               <p className="font-medium">{formatDate(order.deliveryDate)}</p>
             </div>
           </div>
@@ -119,7 +122,9 @@ const OrderCard = ({ order }: { order: IOrder }) => {
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-muted-foreground text-xs">Delivery address</p>
+              <p className="text-muted-foreground text-xs">
+                <T k="Delivery address" />
+              </p>
               <p className="font-medium wrap-break-words">{order.deliveryAddress}</p>
             </div>
           </div>
@@ -127,7 +132,8 @@ const OrderCard = ({ order }: { order: IOrder }) => {
 
         {order.message ? (
           <p className="text-muted-foreground text-sm">
-            Note: <span className="text-foreground">{order.message}</span>
+            <T k="Note:" />{" "}
+            <span className="text-foreground">{order.message}</span>
           </p>
         ) : null}
 
@@ -140,7 +146,10 @@ const OrderCard = ({ order }: { order: IOrder }) => {
         <div className="border-border mt-auto flex flex-wrap items-end justify-between gap-3 border-t pt-3">
           <span className="text-muted-foreground flex items-center gap-1 text-xs">
             <Clock className="size-3.5" aria-hidden="true" />
-            Requested {formatDate(order.createdAt)}
+            <T
+              k="Requested {date}"
+              vars={{ date: formatDate(order.createdAt) }}
+            />
           </span>
 
           {/* Cancel শুধু pending order এর জন্য */}
@@ -226,12 +235,10 @@ const MyOrdersPage = async () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-          My Orders
+          <T k="My Orders" />
         </h1>
         <p className="text-muted-foreground mt-1.5 text-sm">
-          Track your pizza orders from request to delivery. You can cancel
-          orders that are still pending, confirm delivery once shipped, and
-          review delivered orders.
+          <T k="Track your pizza orders from request to delivery. You can cancel orders that are still pending, confirm delivery once shipped, and review delivered orders." />
         </p>
       </div>
 
@@ -258,7 +265,7 @@ const MyOrdersPage = async () => {
                 </span>
               </div>
               <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
-                {stat.label}
+                <T k={stat.label} />
               </p>
             </div>
           );
@@ -270,12 +277,28 @@ const MyOrdersPage = async () => {
         <Card className="gap-0 py-0">
           <div className="border-border flex flex-col gap-1 border-b px-4 py-4">
             <h2 className="font-heading text-base font-medium">
-              Order history
+              <T k="Order history" />
             </h2>
             <p className="text-muted-foreground text-sm">
-              {total} orders · {pending} pending · {accepted} accepted ·{" "}
-              {shipped} shipped · {delivered} delivered · {rejected} rejected
-              {cancelled > 0 ? ` · ${cancelled} cancelled` : ""}
+              {cancelled > 0 ? (
+                <T
+                  k="{total} orders · {pending} pending · {accepted} accepted · {shipped} shipped · {delivered} delivered · {rejected} rejected · {cancelled} cancelled"
+                  vars={{
+                    total,
+                    pending,
+                    accepted,
+                    shipped,
+                    delivered,
+                    rejected,
+                    cancelled,
+                  }}
+                />
+              ) : (
+                <T
+                  k="{total} orders · {pending} pending · {accepted} accepted · {shipped} shipped · {delivered} delivered · {rejected} rejected"
+                  vars={{ total, pending, accepted, shipped, delivered, rejected }}
+                />
+              )}
             </p>
           </div>
           <CardContent className="space-y-4 p-4">
@@ -292,10 +315,10 @@ const MyOrdersPage = async () => {
             </span>
             <div className="space-y-1">
               <h2 className="font-heading text-base font-semibold">
-                No orders yet
+                <T k="No orders yet" />
               </h2>
               <p className="text-muted-foreground text-sm">
-                Browse the menu and place your first pizza order.
+                <T k="Browse the menu and place your first pizza order." />
               </p>
             </div>
             <Link
@@ -305,7 +328,7 @@ const MyOrdersPage = async () => {
                 "mt-1 h-10 bg-(image:--gradient-primary) text-white hover:opacity-90",
               )}
             >
-              Browse Menu
+              <T k="Browse Menu" />
             </Link>
           </CardContent>
         </Card>

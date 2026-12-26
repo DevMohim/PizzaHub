@@ -74,6 +74,8 @@ const toTestimonial = (review: IFeaturedReview, index: number): Testimonial => (
   meta: review.itemName
     ? `Verified order · ${review.itemName}`
     : "Verified customer",
+  metaKey: review.itemName ? "Verified order · {item}" : undefined,
+  metaVars: review.itemName ? { item: review.itemName } : undefined,
   initials: getInitials(review.customerName),
   avatarUrl: review.customerImage || null,
   rating: review.rating,

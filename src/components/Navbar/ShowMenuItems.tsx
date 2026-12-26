@@ -19,6 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/user.type";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface ShowMenuItemsProps {
   user: {
@@ -44,16 +45,17 @@ const getMenuLinks = (role: UserRole) => [
 
 const ShowMenuItems = ({ user }: ShowMenuItemsProps) => {
   const router = useRouter();
+  const { t } = useLanguage();
   const initial = user.name?.charAt(0).toUpperCase() ?? "?";
 
   const handleLogout = async () => {
     try {
       await authClient.signOut();
-      toast.success("Logged out successfully");
+      toast.success(t("Logged out successfully"));
       router.push("/");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to log out");
+      toast.error(error instanceof Error ? t(error.message) : t("Failed to log out"));
     }
   };
 
@@ -61,7 +63,7 @@ const ShowMenuItems = ({ user }: ShowMenuItemsProps) => {
     <Popover>
       <PopoverTrigger
         nativeButton={false}
-        aria-label="Open profile menu"
+        aria-label={t("Open profile menu")}
         render={
           <Avatar className="ring-ring/20 hover:ring-ring/50 ring-2 cursor-pointer transition-shadow">
             <AvatarImage src={user.image || undefined} alt={user.name} />
@@ -90,7 +92,7 @@ const ShowMenuItems = ({ user }: ShowMenuItemsProps) => {
             </p>
           </div>
           <span className="bg-accent text-primary shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-            {user.role}
+            {t(user.role)}
           </span>
         </div>
 
@@ -108,7 +110,7 @@ const ShowMenuItems = ({ user }: ShowMenuItemsProps) => {
                   )}
                 >
                   <Icon className="text-muted-foreground size-4" />
-                  <span className="font-heading font-medium">{item.name}</span>
+                  <span className="font-heading font-medium">{t(item.name)}</span>
                 </Link>
               </li>
             );
@@ -121,7 +123,7 @@ const ShowMenuItems = ({ user }: ShowMenuItemsProps) => {
               className="hover:bg-destructive/10 text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors"
             >
               <LogOut className="size-4" />
-              <span className="font-heading font-medium">Logout</span>
+              <span className="font-heading font-medium">{t("Logout")}</span>
             </button>
           </li>
         </ul>

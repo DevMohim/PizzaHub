@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -461,4 +461,32 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+/* ---------- Bangla typography ----------
+   When the visitor switches to বাংলা, use Hind Siliguri for both body and
+   headings so Bangla glyphs render cleanly while Latin text keeps Inter. */
+html[data-language="bn"] body,
+html[data-language="bn"] .font-sans,
+html[data-language="bn"] input,
+html[data-language="bn"] textarea,
+html[data-language="bn"] select {
+  font-family: "Hind Siliguri", var(--font-inter), "Inter", sans-serif;
+}
+
+html[data-language="bn"] h1,
+html[data-language="bn"] h2,
+html[data-language="bn"] h3,
+html[data-language="bn"] h4,
+html[data-language="bn"] h5,
+html[data-language="bn"] h6,
+html[data-language="bn"] .font-heading,
+html[data-language="bn"] button,
+html[data-language="bn"] .btn-primary,
+html[data-language="bn"] .btn-dark {
+  font-family: "Hind Siliguri", var(--font-jakarta), Georgia, serif;
+}
+
+.bangla-text,
+html[data-language="bn"] .bangla-text {
+  font-family: "Hind Siliguri", var(--font-heading), sans-serif;
 }

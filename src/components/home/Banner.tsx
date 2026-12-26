@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const MotionLink = motion.create(Link);
 
@@ -23,6 +24,7 @@ const fadeUp: Variants = {
 };
 
 const Banner = () => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
 
   // Reduced motion চালু থাকলে animation ছাড়াই content দেখাবে
@@ -30,7 +32,7 @@ const Banner = () => {
   const itemVariants = reduce ? undefined : fadeUp;
 
   return (
-    <section className="banner" aria-label="PizzaHub hero banner">
+    <section className="banner" aria-label={t("PizzaHub hero banner")}>
       <div className="banner-inner">
         <motion.div
           className="banner-content"
@@ -39,17 +41,18 @@ const Banner = () => {
           animate="visible"
         >
           <motion.span className="banner-eyebrow" variants={itemVariants}>
-            🔥 Fresh from the oven
+            {t("🔥 Fresh from the oven")}
           </motion.span>
 
           <motion.h1 className="banner-title" variants={itemVariants}>
-            Hot &amp; Fresh Pizza,{" "}
-            <span className="gradient-text">Delivered Fast</span>
+            {t("Hot & Fresh Pizza,")}{" "}
+            <span className="gradient-text">{t("Delivered Fast")}</span>
           </motion.h1>
 
           <motion.p className="banner-desc" variants={itemVariants}>
-            Discover top-rated local pizzerias, customize your favorite slices
-            and get them delivered hot to your door — all in one place.
+            {t(
+              "Discover top-rated local pizzerias, customize your favorite slices and get them delivered hot to your door — all in one place.",
+            )}
           </motion.p>
 
           <motion.div className="banner-actions" variants={itemVariants}>
@@ -59,7 +62,7 @@ const Banner = () => {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
             >
-              Explore Pizza Menu
+              {t("Explore Pizza Menu")}
               <ArrowRight className="banner-cta-icon" aria-hidden="true" />
             </MotionLink>
           </motion.div>

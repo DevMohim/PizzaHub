@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, MapPin, Pizza } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getCategoryLabel } from "@/config/menuCategories";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { IMenuItem } from "@/types/menuItem.type";
 import { cn } from "cn";
 
@@ -16,6 +19,8 @@ interface MenuCardProps {
  * and reusable across public menu surfaces.
  */
 const MenuCard = ({ item }: MenuCardProps) => {
+  const { t } = useLanguage();
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
       {/* Image */}
@@ -39,7 +44,7 @@ const MenuCard = ({ item }: MenuCardProps) => {
           variant="outline"
           className="absolute top-3 left-3 bg-background/90 text-foreground backdrop-blur-sm"
         >
-          {getCategoryLabel(item.category)}
+          {t(getCategoryLabel(item.category))}
         </Badge>
       </div>
 
@@ -90,7 +95,7 @@ const MenuCard = ({ item }: MenuCardProps) => {
             "h-10 w-full bg-(image:--gradient-primary) text-white hover:opacity-90",
           )}
         >
-          View Details
+          {t("View Details")}
           <ArrowRight aria-hidden="true" />
         </Link>
       </div>

@@ -1,3 +1,5 @@
+"use client";
+
 import { Trash2, Trash2Icon } from "lucide-react";
 import {
   AlertDialog,
@@ -14,17 +16,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { IMenuItem } from "@/types/menuItem.type";
 import { deleteMenuItem } from "@/lib/actions/menuitems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 const DeleteMenuItemsDialog = ({isPending , item} : {isPending: boolean , item:IMenuItem}) => {
    const router = useRouter()
+   const { t } = useLanguage()
 
 
    const handleMenuDelete = async() =>{
       try {
         await deleteMenuItem(item._id as string);
-        toast.success('Item delete successfully')
+        toast.success(t('Item delete successfully'))
         router.refresh()
       } catch (error) {
         console.error("Failed to delete menu item:", error);
@@ -42,7 +46,7 @@ const DeleteMenuItemsDialog = ({isPending , item} : {isPending: boolean , item:I
               disabled={isPending}
             >
               <Trash2 aria-hidden="true" />
-              Delete
+              {t("Delete")}
             </Button>
           }
         />
@@ -51,14 +55,14 @@ const DeleteMenuItemsDialog = ({isPending , item} : {isPending: boolean , item:I
             <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive cursor-pointer">
               <Trash2Icon />
             </AlertDialogMedia>
-            <AlertDialogTitle>Delete chat?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete chat?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this menu item from your database. 
+              {t("This will permanently delete this menu item from your database.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel variant="outline" className='cursor-pointer'>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" className='cursor-pointer' onClick={handleMenuDelete}>Confirm</AlertDialogAction>
+            <AlertDialogCancel variant="outline" className='cursor-pointer'>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" className='cursor-pointer' onClick={handleMenuDelete}>{t("Confirm")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

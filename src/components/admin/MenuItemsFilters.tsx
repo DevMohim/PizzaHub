@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MENU_CATEGORIES } from "@/config/menuCategories";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export interface VendorOption {
   value: string;
@@ -14,7 +15,7 @@ export interface VendorOption {
 const STATUS_OPTIONS = [
   { value: "all", label: "All status" },
   { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved " },
+  { value: "approved", label: "Approved" },
   { value: "active", label: "Active (live)" },
   { value: "inactive", label: "Inactive" },
   { value: "rejected", label: "Rejected" },
@@ -53,6 +54,7 @@ const MenuItemsFilters = ({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
 
   const [search, setSearch] = useState(initial.search);
@@ -130,7 +132,7 @@ const MenuItemsFilters = ({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Item name, description, location, বা vendor খুঁজুন"
+            placeholder={t("Search by item name, description, location, or vendor")}
             className="border-input bg-background focus:ring-ring h-10 w-full rounded-lg border pr-3 pl-9 text-sm outline-none focus:ring-2"
           />
         </label>
@@ -139,11 +141,11 @@ const MenuItemsFilters = ({
           value={initial.sort}
           onChange={(e) => updateParams({ sort: e.target.value })}
           className={selectClass}
-          aria-label="Sort"
+          aria-label={t("Sort")}
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </option>
           ))}
         </select>
@@ -156,7 +158,7 @@ const MenuItemsFilters = ({
           className="h-10"
         >
           <RotateCcw aria-hidden="true" />
-          Reset
+          {t("Reset")}
         </Button>
       </div>
 
@@ -165,11 +167,11 @@ const MenuItemsFilters = ({
           value={initial.status}
           onChange={(e) => updateParams({ status: e.target.value })}
           className={selectClass}
-          aria-label="Status"
+          aria-label={t("Status")}
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </option>
           ))}
         </select>
@@ -178,12 +180,12 @@ const MenuItemsFilters = ({
           value={initial.category}
           onChange={(e) => updateParams({ category: e.target.value })}
           className={selectClass}
-          aria-label="Category"
+          aria-label={t("Category")}
         >
-          <option value="all">সব category</option>
+          <option value="all">{t("All categories")}</option>
           {MENU_CATEGORIES.map((cat) => (
             <option key={cat.value} value={cat.value}>
-              {cat.label}
+              {t(cat.label)}
             </option>
           ))}
         </select>
@@ -192,9 +194,9 @@ const MenuItemsFilters = ({
           value={initial.vendor}
           onChange={(e) => updateParams({ vendor: e.target.value })}
           className={selectClass}
-          aria-label="Vendor"
+          aria-label={t("Vendor")}
         >
-          <option value="all">সব vendor</option>
+          <option value="all">{t("All vendors")}</option>
           {vendors.map((v) => (
             <option key={v.value} value={v.value}>
               {v.label}
@@ -205,8 +207,11 @@ const MenuItemsFilters = ({
 
       <p className="text-muted-foreground text-xs">
         {isPending
-          ? "Loading..."
-          : `${resultCount} / ${totalCount}  items found`}
+          ? t("Loading...")
+          : t("{count} / {total} items found", {
+              count: resultCount,
+              total: totalCount,
+            })}
       </p>
     </div>
   );

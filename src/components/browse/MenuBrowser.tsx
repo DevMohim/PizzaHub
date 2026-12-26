@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMenuItems } from "@/lib/api/menuItems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { IMenuItem } from "@/types/menuItem.type";
 
 interface MenuBrowserProps {
@@ -39,6 +40,7 @@ const MenuBrowser = ({
   locations,
   initialCategory = "all",
 }: MenuBrowserProps) => {
+  const { t } = useLanguage();
   const [items, setItems] = useState<IMenuItem[]>(initialItems);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(initialCategory);
@@ -136,8 +138,10 @@ const MenuBrowser = ({
       {errorMessage && (
         <Alert variant="destructive">
           <AlertCircle />
-          <AlertTitle>Couldn&apos;t load the menu</AlertTitle>
-          <AlertDescription>{errorMessage}</AlertDescription>
+          <AlertTitle>
+            {t("Couldn't load the menu")}
+          </AlertTitle>
+          <AlertDescription>{t(errorMessage)}</AlertDescription>
         </Alert>
       )}
 
@@ -172,12 +176,14 @@ const MenuBrowser = ({
               <SearchX />
             </EmptyMedia>
             <EmptyTitle>
-              {hasFilters ? "No matching items" : "No items found"}
+              {hasFilters ? t("No matching items") : t("No items found")}
             </EmptyTitle>
             <EmptyDescription>
               {hasFilters
-                ? "Nothing matches your search. Try a different name, category or location."
-                : "Check back soon — new pizzas are added daily."}
+                ? t(
+                    "Nothing matches your search. Try a different name, category or location.",
+                  )
+                : t("Check back soon — new pizzas are added daily.")}
             </EmptyDescription>
           </EmptyHeader>
           {hasFilters && (
@@ -188,7 +194,7 @@ const MenuBrowser = ({
               onClick={resetFilters}
             >
               <RotateCcw aria-hidden="true" />
-              Clear filters
+              {t("Clear filters")}
             </Button>
           )}
         </Empty>
@@ -199,16 +205,16 @@ const MenuBrowser = ({
         <>
           <div className="mb-4 flex items-center justify-between gap-3">
             <p className="text-muted-foreground text-sm">
-              Showing{" "}
+              {t("Showing")}{" "}
               <span className="text-foreground font-medium">{items.length}</span>{" "}
-              {items.length === 1 ? "item" : "items"}
+              {items.length === 1 ? t("item") : t("items")}
             </p>
 
             {/* Small indicator while the next page of results loads */}
             {loading && hasFilters && (
               <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                Updating results…
+                {t("Updating results…")}
               </p>
             )}
           </div>

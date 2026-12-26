@@ -12,6 +12,8 @@ import { useSession } from "@/lib/auth-client";
 import ShowMenuItems from "@/components/Navbar/ShowMenuItems";
 import CartDrawer from "@/components/Navbar/CartDrawer";
 import ThemeToggle from "@/components/Navbar/ThemeToggle";
+import LanguageToggle from "@/components/Navbar/LanguageToggle";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { UserRole } from "@/types/user.type";
 
 type NavLinkItem = { label: string; href: string };
@@ -25,10 +27,11 @@ const isUserRole = (value: unknown): value is UserRole =>
   value === "customer" || value === "vendor" || value === "admin";
 
 function Logo() {
+  const { t } = useLanguage();
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2">
       <span className="grid size-9 place-items-center">
-        <Image src={MyLogo} alt="PizzaHub logo" width={40} height={40} />
+        <Image src={MyLogo} alt={t("PizzaHub logo")} width={40} height={40} />
       </span>
       <span className="font-jakarta text-xl font-extrabold tracking-tight">
         Pizza<span className="text-primary">Hub</span>
@@ -39,6 +42,7 @@ function Logo() {
 
 function NavLink({ label, href }: NavLinkItem) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
@@ -51,7 +55,7 @@ function NavLink({ label, href }: NavLinkItem) {
           : "text-foreground/70 hover:bg-muted hover:text-foreground",
       )}
     >
-      {label}
+      {t(label)}
       {isActive && (
         <span
           className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full"
@@ -65,6 +69,7 @@ function NavLink({ label, href }: NavLinkItem) {
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
+  const { t } = useLanguage();
 
   const role = isUserRole(session?.user?.role) ? session.user.role : null;
   const isLoggedIn = Boolean(session?.user && role);
@@ -80,7 +85,7 @@ const Navbar = () => {
 
         <nav
           className="hidden items-center md:flex"
-          aria-label="Main navigation"
+          aria-label={t("Main navigation")}
         >
           {links.map((link) => (
             <NavLink key={link.href} {...link} />
@@ -88,6 +93,7 @@ const Navbar = () => {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
 
           {role === "customer" && <CartDrawer />}
@@ -110,7 +116,7 @@ const Navbar = () => {
                   "sm:h-10 sm:px-4 sm:text-sm",
                 )}
               >
-                Sign In
+                {t("Sign In")}
               </Link>
               <Link
                 href="/register"
@@ -119,7 +125,7 @@ const Navbar = () => {
                   "hidden bg-(image:--gradient-primary) text-white hover:opacity-90 sm:inline-flex sm:h-10 sm:px-4 sm:text-sm",
                 )}
               >
-                Join Free
+                {t("Join Free")}
               </Link>
             </>
           )}
@@ -128,7 +134,7 @@ const Navbar = () => {
             variant="ghost"
             size="icon"
             className="md:hidden"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("Close menu") : t("Open menu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((open) => !open)}
           >
@@ -144,7 +150,7 @@ const Navbar = () => {
       {mobileOpen && (
         <nav
           className="border-border bg-background border-t px-4 py-3 md:hidden"
-          aria-label="Mobile navigation"
+          aria-label={t("Mobile navigation")}
         >
           <div className="flex flex-col gap-1">
             {links.map((link) => (
@@ -154,7 +160,7 @@ const Navbar = () => {
                 onClick={() => setMobileOpen(false)}
                 className="font-heading text-foreground/80 hover:bg-muted hover:text-foreground rounded-md px-3 py-2 text-sm font-medium"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
           </div>

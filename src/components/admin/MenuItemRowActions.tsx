@@ -10,6 +10,7 @@ import {
   updateApproveStatus,
   updateRejectStatus,
 } from "@/lib/actions/menuitems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { IMenuItem, MenuItemStatus } from "@/types/menuItem.type";
 import DeleteMenuItemsDialog from "./DeleteMenuItemsDialog";
 
@@ -24,6 +25,7 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
   const isActive = item.active === true;
 
   const router = useRouter();
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
 
   const run = (
@@ -38,7 +40,7 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
         router.refresh();
       } catch (error) {
         console.error(errorMsg, error);
-        toast.error(error instanceof Error ? error.message : errorMsg);
+        toast.error(error instanceof Error ? t(error.message) : errorMsg);
       }
     });
 
@@ -51,18 +53,18 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
             variant="outline"
             size="sm"
             disabled={isPending}
-            aria-label={`Approve ${name}`}
+            aria-label={t("Approve {name}", { name })}
             className="border-success/40 text-success hover:bg-success/10 hover:text-success"
             onClick={() =>
               run(
                 () => updateApproveStatus(id),
-                "Item approved",
-                "Approve failed",
+                t("Item approved"),
+                t("Approve failed"),
               )
             }
           >
             <Check aria-hidden="true" />
-            Approve
+            {t("Approve")}
           </Button>
 
           <Button
@@ -70,18 +72,18 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
             variant="outline"
             size="sm"
             disabled={isPending}
-            aria-label={`Reject ${name}`}
+            aria-label={t("Reject {name}", { name })}
             className="border-warning/40 text-warning hover:bg-warning/10 hover:text-warning"
             onClick={() =>
               run(
                 () => updateRejectStatus(id),
-                "Item rejected",
-                "Reject failed",
+                t("Item rejected"),
+                t("Reject failed"),
               )
             }
           >
             <X aria-hidden="true" />
-            Reject
+            {t("Reject")}
           </Button>
         </>
       )}
@@ -93,18 +95,18 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
           variant="outline"
           size="sm"
           disabled={isPending}
-          aria-label={`Make ${name} inactive`}
+          aria-label={t("Make {name} inactive", { name })}
           className="text-muted-foreground hover:text-foreground"
           onClick={() =>
             run(
               () => moderateMenuItem(id, "inactive"),
-              "Item is now inactive",
-              "Make inactive failed",
+              t("Item is now inactive"),
+              t("Make inactive failed"),
             )
           }
         >
           <EyeOff aria-hidden="true" />
-          Make Inactive
+          {t("Make Inactive")}
         </Button>
       )}
 
@@ -114,18 +116,18 @@ const MenuItemRowActions = ({ item }: MenuItemRowActionsProps) => {
           variant="outline"
           size="sm"
           disabled={isPending}
-          aria-label={`Make ${name} active`}
+          aria-label={t("Make {name} active", { name })}
           className="border-success/40 text-success hover:bg-success/10 hover:text-success"
           onClick={() =>
             run(
               () => moderateMenuItem(id, "approved"),
-              "Item is now active",
-              "Make active failed",
+              t("Item is now active"),
+              t("Make active failed"),
             )
           }
         >
           <Eye aria-hidden="true" />
-          Make Active
+          {t("Make Active")}
         </Button>
       )}
 

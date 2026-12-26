@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 /** Icon নাম থেকে component বের করার map — client এ থাকবে */
 const ICONS: Record<string, LucideIcon> = {
@@ -56,6 +57,7 @@ const WhyChooseUsContent = ({
   benefits: BenefitData[];
   promises: string[];
 }) => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const viewport = { once: true, amount: 0.2 } as const;
   const motionProps = {
@@ -74,19 +76,21 @@ const WhyChooseUsContent = ({
         <motion.div className="max-w-2xl" variants={fadeUp} {...motionProps}>
           <p className="text-primary flex items-center gap-2.5 text-xs font-bold tracking-[0.18em] uppercase">
             <Star className="size-3.5 shrink-0" aria-hidden="true" />
-            Why choose PizzaHub
+            {t("Why choose PizzaHub")}
           </p>
 
           <h2
             id="why-section-heading"
             className="font-heading mt-3 text-4xl font-bold tracking-tight sm:text-5xl"
           >
-            Built for <span className="text-primary italic">pizza lovers</span>
+            {t("Built for")}{" "}
+            <span className="text-primary italic">{t("pizza lovers")}</span>
           </h2>
 
           <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-            From craving to doorstep in a few taps — here is what makes ordering
-            on PizzaHub different.
+            {t(
+              "From craving to doorstep in a few taps — here is what makes ordering on PizzaHub different.",
+            )}
           </p>
         </motion.div>
 
@@ -112,11 +116,11 @@ const WhyChooseUsContent = ({
                   </span>
 
                   <h3 className="font-heading mt-4 text-lg leading-snug font-semibold">
-                    {benefit.title}
+                    {t(benefit.title)}
                   </h3>
 
                   <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                    {benefit.description}
+                    {t(benefit.description)}
                   </p>
                 </motion.article>
               );
@@ -133,16 +137,17 @@ const WhyChooseUsContent = ({
             <div>
               <p className="flex items-center gap-2.5 text-xs font-bold tracking-[0.18em] uppercase opacity-90">
                 <CircleCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                The PizzaHub promise
+                {t("The PizzaHub promise")}
               </p>
 
               <h3 className="font-heading mt-3 text-3xl leading-tight font-bold">
-                Hot pizza, happy people.
+                {t("Hot pizza, happy people.")}
               </h3>
 
               <p className="mt-3 text-sm leading-relaxed text-white/85">
-                We keep the small stuff simple so you can focus on the important
-                part — dinner.
+                {t(
+                  "We keep the small stuff simple so you can focus on the important part — dinner.",
+                )}
               </p>
 
               <ul className="mt-5 space-y-3">
@@ -155,7 +160,7 @@ const WhyChooseUsContent = ({
                       className="mt-0.5 size-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="leading-relaxed">{promise}</span>
+                    <span className="leading-relaxed">{t(promise)}</span>
                   </li>
                 ))}
               </ul>
@@ -165,7 +170,7 @@ const WhyChooseUsContent = ({
               href="/browse-menu"
               className="bg-background text-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors duration-200 hover:bg-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:outline-none"
             >
-              Explore Pizza Menu
+              {t("Explore Pizza Menu")}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </motion.aside>

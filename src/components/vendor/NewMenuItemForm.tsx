@@ -25,6 +25,7 @@ import {
 
 import { MENU_CATEGORIES } from "@/config/menuCategories";
 import { createMenuItem } from "@/lib/actions/menuitems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 type MenuCategory = (typeof MENU_CATEGORIES)[number]["value"];
 
@@ -47,6 +48,7 @@ interface NewMenuItemFormProps {
 
 const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
   const router = useRouter();
+  const { t } = useLanguage();
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [itemName, setItemName] = useState("");
@@ -71,12 +73,12 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
     setImageError(undefined);
 
     if (!file.type.startsWith("image/")) {
-      setImageError("Please choose an image file.");
+      setImageError(t("Please choose an image file."));
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setImageError("Image must be 10 MB or smaller.");
+      setImageError(t("Image must be 10 MB or smaller."));
       return;
     }
 
@@ -111,7 +113,7 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
     const result = await response.json().catch(() => ({}));
 
     if (!response.ok || !result.imageUrl) {
-      throw new Error(result.message || "Image upload failed");
+      throw new Error(result.message || t("Image upload failed"));
     }
 
     return result.imageUrl as string;
@@ -120,18 +122,18 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
 
-    if (!itemName.trim()) errors.itemName = "Item name is required.";
-    if (!category) errors.category = "Please choose a category.";
-    if (!description.trim()) errors.description = "Description is required.";
+    if (!itemName.trim()) errors.itemName = t("Item name is required.");
+    if (!category) errors.category = t("Please choose a category.");
+    if (!description.trim()) errors.description = t("Description is required.");
 
     const parsedPrice = Number(price);
-    if (!price.trim()) errors.price = "Price is required.";
+    if (!price.trim()) errors.price = t("Price is required.");
     else if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
-      errors.price = "Enter a valid price greater than 0.";
+      errors.price = t("Enter a valid price greater than 0.");
     }
 
-    if (!location.trim()) errors.location = "Location is required.";
-    if (!image) errors.image = "An item image is required.";
+    if (!location.trim()) errors.location = t("Location is required.");
+    if (!image) errors.image = t("An item image is required.");
 
     return errors;
   };
@@ -151,7 +153,11 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
 
     // Free plan এ 3টির বেশি active item আনা যাবে না
     if (menuCount >= FREE_ACTIVE_LIMIT && !isPremium) {
-      toast.error("Free plan এ 3টি active item। Premium এ upgrade করুন।");
+      toast.error(
+        t("Free plan allows up to {limit} active items. Upgrade to Premium to add more.", {
+          limit: FREE_ACTIVE_LIMIT,
+        }),
+      );
       router.push("/dashboard/vendor/subscription");
       return;
     }
@@ -160,7 +166,7 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
     setFieldErrors(errors);
 
     if (Object.values(errors).some(Boolean) || !image || !category) {
-      toast.error("Please fix the highlighted fields");
+      toast.error(t("Please fix the highlighted fields"));
       return;
     }
 
@@ -178,15 +184,15 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
         images: [imageUrl],
       } as Parameters<typeof createMenuItem>[0]);
 
-      toast.success("Menu item submitted for admin review.");
+      toast.success(t("Menu item submitted for admin review."));
       resetForm();
       router.push("/dashboard/vendor/menu-items");
     } catch (error) {
       console.error("Create menu item error:", error);
       toast.error(
         error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.",
+          ? t(error.message)
+          : t("Something went wrong. Please try again."),
       );
     } finally {
       setIsSubmitting(false);
@@ -196,9 +202,9 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading">Item Details</CardTitle>
+        <CardTitle className="font-heading">{t("Item Details")}</CardTitle>
         <CardDescription>
-          All fields are required. The image is uploaded to ImgBB.
+          {t("All fields are required. The image is uploaded to ImgBB.")}
         </CardDescription>
       </CardHeader>
 
@@ -207,12 +213,12 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
           {/* Item name + Category */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="item-name">Item Name</Label>
+              <Label htmlFor="item-name">{t("Item Name")}</Label>
               <Input
                 id="item-name"
                 name="itemName"
                 type="text"
-                placeholder="e.g. Margherita Classic"
+                placeholder={t("e.g. Margherita Classic")}
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 aria-invalid={!!fieldErrors.itemName}
@@ -226,7 +232,7 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">{t("Category")}</Label>
               <Select
                 value={category}
                 onValueChange={(value) => setCategory(value as MenuCategory)}
@@ -236,12 +242,12 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
                   className="h-10 w-full"
                   aria-invalid={!!fieldErrors.category}
                 >
-                  <SelectValue placeholder="Select a category" />
+                  <SelectValue placeholder={t("Select a category")} />
                 </SelectTrigger>
                 <SelectContent>
                   {MENU_CATEGORIES.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
-                      {item.label}
+                      {t(item.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -256,11 +262,11 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("Description")}</Label>
             <Textarea
               id="description"
               name="description"
-              placeholder="Describe the ingredients, taste, and size…"
+              placeholder={t("Describe the ingredients, taste, and size…")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={!!fieldErrors.description}
@@ -276,14 +282,14 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
           {/* Price + Location */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="price">Price ($)</Label>
+              <Label htmlFor="price">{t("Price ($)")}</Label>
               <Input
                 id="price"
                 name="price"
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="e.g. 12.99"
+                placeholder={t("e.g. 12.99")}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 aria-invalid={!!fieldErrors.price}
@@ -295,12 +301,12 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="location">Location (area / city)</Label>
+              <Label htmlFor="location">{t("Location (area / city)")}</Label>
               <Input
                 id="location"
                 name="location"
                 type="text"
-                placeholder="e.g. Dhanmondi, Dhaka"
+                placeholder={t("e.g. Dhanmondi, Dhaka")}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 aria-invalid={!!fieldErrors.location}
@@ -316,7 +322,7 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
 
           {/* Item image */}
           <div className="space-y-2">
-            <Label htmlFor="item-image">Item Image</Label>
+            <Label htmlFor="item-image">{t("Item Image")}</Label>
             <Label
               htmlFor="item-image"
               className={
@@ -330,22 +336,22 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imagePreviewUrl}
-                    alt="Menu item preview"
+                    alt={t("Menu item preview")}
                     className="size-14 shrink-0 rounded-md object-cover"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
-                      {image?.name ?? "Selected image"}
+                      {image?.name ?? t("Selected image")}
                     </span>
                     <span className="text-muted-foreground block text-xs">
-                      Click to change image
+                      {t("Click to change image")}
                     </span>
                   </span>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Remove selected image"
+                    aria-label={t("Remove selected image")}
                     onClick={handleRemoveImage}
                     className="text-muted-foreground"
                   >
@@ -356,7 +362,7 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
                 <>
                   <ImagePlus className="text-muted-foreground size-5" />
                   <span className="text-muted-foreground text-sm">
-                    Click to upload a JPG, PNG or WEBP
+                    {t("Click to upload a JPG, PNG or WEBP")}
                   </span>
                 </>
               )}
@@ -385,12 +391,12 @@ const NewMenuItemForm = ({ menuCount, isPremium }: NewMenuItemFormProps) => {
             {isSubmitting ? (
               <>
                 <Loader2 className="animate-spin" />
-                Adding Menu Item
+                {t("Adding Menu Item")}
               </>
             ) : (
               <>
                 <Plus />
-                Create Menu Item
+                {t("Create Menu Item")}
               </>
             )}
           </Button>

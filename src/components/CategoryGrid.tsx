@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { ArrowRight, LayoutGrid } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 type Category = { value: string; label: string };
 
@@ -30,6 +31,7 @@ const cardVariants: Variants = {
 };
 
 const CategoryGrid = ({ categories }: { categories: readonly Category[] }) => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const viewport = { once: true, amount: 0.2 } as const;
 
@@ -48,19 +50,21 @@ const CategoryGrid = ({ categories }: { categories: readonly Category[] }) => {
         >
           <p className="text-primary flex items-center gap-2.5 text-xs font-bold tracking-[0.18em] uppercase">
             <LayoutGrid className="size-3.5 shrink-0" aria-hidden="true" />
-            Explore by category
+            {t("Explore by category")}
           </p>
 
           <h2
             id="category-section-heading"
             className="font-heading mt-3 text-4xl font-bold tracking-tight sm:text-5xl"
           >
-            Something for <span className="text-primary italic">everyone</span>
+            {t("Something for")}{" "}
+            <span className="text-primary italic">{t("everyone")}</span>
           </h2>
 
           <p className="text-muted-foreground mt-3 max-w-md text-sm leading-relaxed">
-            From wood-fired classics to sweet finishes — pick a category and
-            jump straight into the menu.
+            {t(
+              "From wood-fired classics to sweet finishes — pick a category and jump straight into the menu.",
+            )}
           </p>
         </motion.div>
 
@@ -95,7 +99,7 @@ const CategoryGrid = ({ categories }: { categories: readonly Category[] }) => {
               <div className="relative mt-8 flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-heading line-clamp-2 text-lg leading-snug font-semibold">
-                    {category.label}
+                    {t(category.label)}
                   </h3>
                 </div>
 

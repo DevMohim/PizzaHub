@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { CheckCircle2, Pizza } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const highlights = [
   "Order fresh from local pizzerias",
@@ -16,6 +19,8 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2">
       {/* Brand panel */}
@@ -38,24 +43,27 @@ export default function AuthLayout({
 
         <div className="relative max-w-md space-y-6">
           <h2 className="font-heading text-4xl font-extrabold leading-tight">
-            Hot, fresh &amp; delivered to your door.
+            {t("Hot, fresh & delivered to your door.")}
           </h2>
           <p className="text-white/85">
-            Join PizzaHub to explore menus from local restaurants, place orders
-            in seconds, or run your own pizzeria online.
+            {t(
+              "Join PizzaHub to explore menus from local restaurants, place orders in seconds, or run your own pizzeria online.",
+            )}
           </p>
           <ul className="space-y-3">
             {highlights.map((item) => (
               <li key={item} className="flex items-center gap-3">
                 <CheckCircle2 className="size-5 shrink-0 text-white" />
-                <span className="text-white/90">{item}</span>
+                <span className="text-white/90">{t(item)}</span>
               </li>
             ))}
           </ul>
         </div>
 
         <p className="relative text-sm text-white/70">
-          © {new Date().getFullYear()} PizzaHub. All rights reserved.
+          {t("© {year} PizzaHub. All rights reserved.", {
+            year: new Date().getFullYear(),
+          })}
         </p>
       </aside>
 

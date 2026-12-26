@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Crown, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import T from "@/components/i18n/T";
 import SubscriptionButtion from "@/components/vendor/SubscriptionButtion";
-
 
 
 
@@ -34,13 +34,13 @@ export default async function VendorSubscriptionCheckoutPage() {
             className="inline-flex items-center gap-2 font-sans text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to subscription
+            <T k="Back to subscription" />
           </Link>
           <h1 className="mt-3 font-heading text-2xl font-bold text-foreground sm:text-3xl">
-            Upgrade to Premium
+            <T k="Upgrade to Premium" />
           </h1>
           <p className="mt-1 font-sans text-sm text-muted-foreground">
-            Remove the item limit and get more visibility for your restaurant.
+            <T k="Remove the item limit and get more visibility for your restaurant." />
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export default async function VendorSubscriptionCheckoutPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-heading text-lg text-foreground">
                 <Crown className="h-5 w-5 text-primary" />
-                What you get with Premium
+                <T k="What you get with Premium" />
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export default async function VendorSubscriptionCheckoutPage() {
                       <Check className="h-3.5 w-3.5" />
                     </span>
                     <span className="font-sans text-sm text-foreground">
-                      {feature}
+                      <T k={feature} />
                     </span>
                   </li>
                 ))}
@@ -70,8 +70,7 @@ export default async function VendorSubscriptionCheckoutPage() {
               <div className="mt-2 flex items-start gap-3 rounded-xl bg-accent p-4">
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <p className="font-sans text-sm text-muted-foreground">
-                  Your Premium plan activates after Stripe confirms the payment.
-                  This usually takes a few seconds.
+                  <T k="Your Premium plan activates after Stripe confirms the payment. This usually takes a few seconds." />
                 </p>
               </div>
             </CardContent>
@@ -82,7 +81,7 @@ export default async function VendorSubscriptionCheckoutPage() {
             <Card className="rounded-2xl border-border shadow-sm">
               <CardHeader>
                 <CardTitle className="font-heading text-lg text-foreground">
-                  Order summary
+                  <T k="Order summary" />
                 </CardTitle>
               </CardHeader>
               

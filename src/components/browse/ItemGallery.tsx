@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "cn";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface ItemGalleryProps {
   /** All available images — falls back to a single `imageUrl`. */
@@ -15,6 +16,7 @@ interface ItemGalleryProps {
  * row when multiple images are available. UI only, local state.
  */
 const ItemGallery = ({ images = [], alt }: ItemGalleryProps) => {
+  const { t } = useLanguage();
   const list = images.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -23,7 +25,7 @@ const ItemGallery = ({ images = [], alt }: ItemGalleryProps) => {
       <div className="bg-muted text-muted-foreground flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-border">
         <div className="flex flex-col items-center gap-2">
           <ImageOff className="size-8" aria-hidden="true" />
-          <span className="text-sm">No image available</span>
+          <span className="text-sm">{t("No image available")}</span>
         </div>
       </div>
     );
@@ -55,7 +57,7 @@ const ItemGallery = ({ images = [], alt }: ItemGalleryProps) => {
             <button
               key={`${src}-${index}`}
               type="button"
-              aria-label={`View image ${index + 1}`}
+              aria-label={t("View image {n}", { n: index + 1 })}
               aria-pressed={index === activeIndex}
               onClick={() => setActiveIndex(index)}
               className={cn(

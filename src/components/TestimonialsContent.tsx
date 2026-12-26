@@ -3,6 +3,8 @@
 
 import { BadgeCheck, MessageSquareQuote, Star } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import type { TranslateVars } from "@/lib/i18n/types";
 
 export type Testimonial = {
   /** Stable key — reviews use their MongoDB id. */
@@ -10,6 +12,9 @@ export type Testimonial = {
   quote: string;
   name: string;
   meta: string;
+  /** Optional translatable template for `meta` (with `{name}` placeholders). */
+  metaKey?: string;
+  metaVars?: TranslateVars;
   initials: string;
   avatarUrl?: string | null;
   /** 1–5 star rating. Defaults to 5 for curated fallback testimonials. */
@@ -36,11 +41,12 @@ const cardVariants: Variants = {
 
 /** Star rating row — filled stars match the review's rating (default 5★). */
 const Rating = ({ rating = 5 }: { rating?: number }) => {
+  const { t } = useLanguage();
   const rounded = Math.max(0, Math.min(5, Math.round(rating)));
   return (
     <div
       className="flex items-center gap-0.5"
-      aria-label={`Rated ${rounded} out of 5 stars`}
+      aria-label={t("Rated {n} out of 5 stars", { n: rounded })}
     >
       {Array.from({ length: 5 }).map((_, index) => (
         <Star
@@ -62,6 +68,7 @@ const TestimonialsContent = ({
 }: {
   testimonials: Testimonial[];
 }) => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const viewport = { once: true, amount: 0.2 } as const;
 
@@ -74,8 +81,12 @@ const TestimonialsContent = ({
     ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length
     : 5;
   const ratingCaption = hasRealRatings
-    ? `from ${testimonials.length} verified customer review${testimonials.length === 1 ? "" : "s"}`
-    : "from our first customers";
+    ? testimonials.length === 1
+      ? t("from {count} verified customer review", { count: 1 })
+      : t("from {count} verified customer reviews", {
+          count: testimonials.length,
+        })
+    : t("from our first customers");
   const motionProps = {
     initial: reduce ? false : ("hidden" as const),
     whileInView: reduce ? undefined : ("visible" as const),
@@ -100,20 +111,21 @@ const TestimonialsContent = ({
                 className="size-3.5 shrink-0"
                 aria-hidden="true"
               />
-              Customer testimonials
+              {t("Customer testimonials")}
             </p>
 
             <h2
               id="testimonials-section-heading"
               className="font-heading mt-3 text-4xl font-bold tracking-tight sm:text-5xl"
             >
-              What our{" "}
-              <span className="text-primary italic">customers say</span>
+              {t("What our")}{" "}
+              <span className="text-primary italic">{t("customers say")}</span>
             </h2>
 
             <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-              Real words from people who ordered their last pizza through
-              PizzaHub — no scripts, just dinner.
+              {t(
+                "Real words from people who ordered their last pizza through PizzaHub — no scripts, just dinner.",
+              )}
             </p>
           </div>
 
@@ -180,10 +192,12 @@ const TestimonialsContent = ({
 
                 <div className="min-w-0 leading-tight">
                   <p className="font-heading truncate text-sm font-semibold">
-                    {testimonial.name}
+                    {t(testimonial.name)}
                   </p>
                   <p className="text-muted-foreground truncate text-xs">
-                    {testimonial.meta}
+                    {testimonial.metaKey
+                      ? t(testimonial.metaKey, testimonial.metaVars)
+                      : t(testimonial.meta)}
                   </p>
                 </div>
 

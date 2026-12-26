@@ -14,6 +14,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { cn } from "cn";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 /**
  * Navbar shopping bag: icon + unit-count badge opens a side drawer with the
@@ -23,6 +24,7 @@ import { cn } from "cn";
  */
 const CartDrawer = () => {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const { items, count, total, setQuantity, removeItem, clearCart } = useCart();
 
   return (
@@ -31,7 +33,7 @@ const CartDrawer = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Open shopping bag${count > 0 ? ` (${count} items)` : ""}`}
+        aria-label={count > 0 ? t("Open shopping bag ({count} items)", { count }) : t("Open shopping bag")}
         aria-expanded={open}
         className="text-foreground/70 hover:bg-muted hover:text-foreground relative grid size-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
@@ -51,16 +53,19 @@ const CartDrawer = () => {
         <div className="border-border border-b px-4 py-4 pr-12 sm:px-5">
           <SheetTitle className="flex items-center gap-2">
             <ShoppingBag className="text-primary size-4" aria-hidden="true" />
-            Your bag
+            {t("Your bag")}
             {count > 0 && (
               <span className="bg-accent text-accent-foreground rounded-full px-2 py-0.5 text-xs font-semibold">
-                {count} {count === 1 ? "item" : "items"}
+                {count === 1
+                  ? t("{count} item", { count })
+                  : t("{count} items", { count })}
               </span>
             )}
           </SheetTitle>
           <SheetDescription className="mt-1 text-xs">
-            Items are ordered from their own page — each order needs a delivery
-            date.
+            {t(
+              "Items are ordered from their own page — each order needs a delivery date.",
+            )}
           </SheetDescription>
         </div>
 
@@ -71,9 +76,9 @@ const CartDrawer = () => {
               <span className="bg-accent text-primary mb-3 grid size-12 place-items-center rounded-full">
                 <Pizza className="size-6" aria-hidden="true" />
               </span>
-              <p className="font-heading text-sm font-semibold">Your bag is empty</p>
+              <p className="font-heading text-sm font-semibold">{t("Your bag is empty")}</p>
               <p className="text-muted-foreground mt-1 text-xs">
-                Add a pizza from the menu and it will show up here.
+                {t("Add a pizza from the menu and it will show up here.")}
               </p>
               <Link
                 href="/browse-menu"
@@ -83,7 +88,7 @@ const CartDrawer = () => {
                   "bg-(image:--gradient-primary) text-white hover:opacity-90 mt-4",
                 )}
               >
-                Browse Menu
+                {t("Browse Menu")}
                 <ArrowRight aria-hidden="true" />
               </Link>
             </div>
@@ -129,7 +134,7 @@ const CartDrawer = () => {
                         <button
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          aria-label={`Remove ${item.itemName} from bag`}
+                          aria-label={t("Remove {item} from bag", { item: item.itemName })}
                           className="text-muted-foreground hover:text-destructive shrink-0 rounded-md p-1 transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
@@ -145,7 +150,7 @@ const CartDrawer = () => {
                         <div className="border-border flex h-7 items-center gap-1 rounded-lg border px-0.5">
                           <button
                             type="button"
-                            aria-label={`Decrease quantity of ${item.itemName}`}
+                            aria-label={t("Decrease quantity of {item}", { item: item.itemName })}
                             onClick={() => setQuantity(item.id, item.quantity - 1)}
                             className="text-muted-foreground hover:text-foreground grid size-5 place-items-center rounded-md transition-colors"
                           >
@@ -156,7 +161,7 @@ const CartDrawer = () => {
                           </span>
                           <button
                             type="button"
-                            aria-label={`Increase quantity of ${item.itemName}`}
+                            aria-label={t("Increase quantity of {item}", { item: item.itemName })}
                             onClick={() => setQuantity(item.id, item.quantity + 1)}
                             className="text-muted-foreground hover:text-foreground grid size-5 place-items-center rounded-md transition-colors"
                           >
@@ -177,7 +182,7 @@ const CartDrawer = () => {
                     onClick={() => setOpen(false)}
                     className="text-foreground/80 hover:text-primary border-border mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-colors"
                   >
-                    Order this item
+                    {t("Order this item")}
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </li>
@@ -190,7 +195,7 @@ const CartDrawer = () => {
         {items.length > 0 && (
           <SheetFooter className="border-border border-t">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Subtotal</span>
+              <span className="text-muted-foreground">{t("Subtotal")}</span>
               <span className="font-heading text-foreground text-base font-bold tabular-nums">
                 ${total.toFixed(2)}
               </span>
@@ -202,7 +207,7 @@ const CartDrawer = () => {
                 onClick={clearCart}
                 className="text-muted-foreground hover:text-destructive h-9 flex-1 rounded-lg border border-border text-xs font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                Clear bag
+                {t("Clear bag")}
               </button>
               <Link
                 href="/browse-menu"
@@ -212,7 +217,7 @@ const CartDrawer = () => {
                   "h-9 flex-1 bg-(image:--gradient-primary) text-white hover:opacity-90",
                 )}
               >
-                Continue shopping
+                {t("Continue shopping")}
               </Link>
             </div>
           </SheetFooter>

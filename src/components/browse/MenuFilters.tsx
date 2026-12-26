@@ -11,20 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MENU_CATEGORIES } from "@/config/menuCategories";
-
-const CATEGORY_OPTIONS = [
-  { value: "all", label: "All Categories" },
-  ...MENU_CATEGORIES.map((category) => ({
-    value: category.value,
-    label: category.label,
-  })),
-];
-
-const SORT_OPTIONS = [
-  { value: "default", label: "Newest first" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-];
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface MenuFiltersProps {
   search: string;
@@ -58,8 +45,24 @@ const MenuFilters = ({
   onReset,
   hasFilters,
 }: MenuFiltersProps) => {
+  const { t } = useLanguage();
+
+  const categoryOptions = [
+    { value: "all", label: t("All Categories") },
+    ...MENU_CATEGORIES.map((category) => ({
+      value: category.value,
+      label: t(category.label),
+    })),
+  ];
+
+  const sortOptions = [
+    { value: "default", label: t("Newest first") },
+    { value: "price-asc", label: t("Price: Low to High") },
+    { value: "price-desc", label: t("Price: High to Low") },
+  ];
+
   const locationOptions = [
-    { value: "all", label: "All Locations" },
+    { value: "all", label: t("All Locations") },
     ...locations.map((item) => ({ value: item, label: item })),
   ];
 
@@ -77,8 +80,8 @@ const MenuFilters = ({
             name="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search pizza by name…"
-            aria-label="Search menu by name"
+            placeholder={t("Search pizza by name…")}
+            aria-label={t("Search menu by name")}
             className="h-10 pl-9"
           />
         </div>
@@ -86,19 +89,22 @@ const MenuFilters = ({
         {/* Filter by category */}
         <Select
           name="category"
-          items={CATEGORY_OPTIONS}
+          items={categoryOptions}
           value={category}
           onValueChange={(value) => onCategoryChange(value ?? "all")}
         >
-          <SelectTrigger className="h-10 w-full" aria-label="Filter by category">
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label={t("Filter by category")}
+          >
             <UtensilsCrossed
               className="text-muted-foreground size-4"
               aria-hidden="true"
             />
-            <SelectValue placeholder="All Categories" />
+            <SelectValue placeholder={t("All Categories")} />
           </SelectTrigger>
           <SelectContent>
-            {CATEGORY_OPTIONS.map((option) => (
+            {categoryOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -113,12 +119,15 @@ const MenuFilters = ({
           value={location}
           onValueChange={(value) => onLocationChange(value ?? "all")}
         >
-          <SelectTrigger className="h-10 w-full" aria-label="Filter by location">
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label={t("Filter by location")}
+          >
             <MapPin
               className="text-muted-foreground size-4"
               aria-hidden="true"
             />
-            <SelectValue placeholder="All Locations" />
+            <SelectValue placeholder={t("All Locations")} />
           </SelectTrigger>
           <SelectContent>
             {locationOptions.map((option) => (
@@ -132,19 +141,22 @@ const MenuFilters = ({
         {/* Sort by price */}
         <Select
           name="sort"
-          items={SORT_OPTIONS}
+          items={sortOptions}
           value={sort}
           onValueChange={(value) => onSortChange(value ?? "default")}
         >
-          <SelectTrigger className="h-10 w-full" aria-label="Sort menu items">
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label={t("Sort menu items")}
+          >
             <ArrowUpDown
               className="text-muted-foreground size-4"
               aria-hidden="true"
             />
-            <SelectValue placeholder="Sort by" />
+            <SelectValue placeholder={t("Sort by")} />
           </SelectTrigger>
           <SelectContent>
-            {SORT_OPTIONS.map((option) => (
+            {sortOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -164,7 +176,7 @@ const MenuFilters = ({
             className="text-muted-foreground h-7 text-xs"
           >
             <X aria-hidden="true" />
-            Clear filters
+            {t("Clear filters")}
           </Button>
         </div>
       )}

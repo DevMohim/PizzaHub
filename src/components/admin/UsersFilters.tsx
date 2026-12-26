@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const ROLE_OPTIONS = [
   { value: "all", label: "All Roles" },
@@ -43,7 +44,17 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
+
+  const roleOptions = ROLE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: t(option.label),
+  }));
+  const statusOptions = STATUS_OPTIONS.map((option) => ({
+    value: option.value,
+    label: t(option.label),
+  }));
 
   const [search, setSearch] = useState(initial?.search);
   const [previousInitialSearch, setPreviousInitialSearch] =
@@ -110,8 +121,8 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
             name="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or email…"
-            aria-label="Search users by name or email"
+            placeholder={t("Search by name or email…")}
+            aria-label={t("Search users by name or email")}
             className="h-10 pl-9"
           />
         </div>
@@ -119,19 +130,22 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
         {/* Filter by role */}
         <Select
           name="role"
-          items={ROLE_OPTIONS}
+          items={roleOptions}
           value={initial?.role}
           onValueChange={(value) => updateParams({ role: value ?? "all" })}
         >
-          <SelectTrigger className="h-10 w-full" aria-label="Filter by role">
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label={t("Filter by role")}
+          >
             <Users
               className="text-muted-foreground size-4"
               aria-hidden="true"
             />
-            <SelectValue placeholder="All Roles" />
+            <SelectValue placeholder={t("All Roles")} />
           </SelectTrigger>
           <SelectContent>
-            {ROLE_OPTIONS.map((option) => (
+            {roleOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -142,19 +156,22 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
         {/* Filter by status */}
         <Select
           name="status"
-          items={STATUS_OPTIONS}
+          items={statusOptions}
           value={initial?.status}
           onValueChange={(value) => updateParams({ status: value ?? "all" })}
         >
-          <SelectTrigger className="h-10 w-full" aria-label="Filter by status">
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label={t("Filter by status")}
+          >
             <ShieldCheck
               className="text-muted-foreground size-4"
               aria-hidden="true"
             />
-            <SelectValue placeholder="All Statuses" />
+            <SelectValue placeholder={t("All Statuses")} />
           </SelectTrigger>
           <SelectContent>
-            {STATUS_OPTIONS.map((option) => (
+            {statusOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -167,8 +184,10 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
         <div className="flex items-center justify-between gap-3">
           <p className="text-muted-foreground text-xs">
             {isPending
-              ? "Filtering users…"
-              : `${resultCount} ${resultCount === 1 ? "user" : "users"}`}
+              ? t("Filtering users…")
+              : t(resultCount === 1 ? "{count} user" : "{count} users", {
+                  count: resultCount,
+                })}
           </p>
           <Button
             type="button"
@@ -179,7 +198,7 @@ const UsersFilters = ({ initial, resultCount }: UsersFiltersProps) => {
             className="text-muted-foreground h-7 text-xs"
           >
             <RotateCcw aria-hidden="true" />
-            Reset
+            {t("Reset")}
           </Button>
         </div>
       )}

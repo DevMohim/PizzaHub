@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   Card,
@@ -7,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface AuthCardProps {
   title: string;
@@ -30,23 +33,25 @@ function AuthCard({
   footerLinkHref,
   children,
 }: AuthCardProps) {
+  const { t } = useLanguage();
+
   return (
     <Card className="shadow-md">
       <CardHeader className="text-center">
         <CardTitle className="font-heading text-2xl font-bold">
-          {title}
+          {t(title)}
         </CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardDescription>{t(description)}</CardDescription>
       </CardHeader>
       <CardContent>{children}</CardContent>
       <CardFooter className="justify-center border-t !pt-4">
         <p className="text-sm text-muted-foreground">
-          {footerText}{" "}
+          {t(footerText)}{" "}
           <Link
             href={footerLinkHref}
             className="font-medium text-primary hover:underline"
           >
-            {footerLinkLabel}
+            {t(footerLinkLabel)}
           </Link>
         </p>
       </CardFooter>

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { MENU_CATEGORIES } from "@/config/menuCategories";
 import { updateMenuItem } from "@/lib/actions/menuitems";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { IMenuItem } from "@/types/menuItem.type";
 
 type MenuCategory = (typeof MENU_CATEGORIES)[number]["value"];
@@ -41,6 +42,7 @@ type FieldErrors = Partial<Record<FormField, string>>;
 
 const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
   const router = useRouter();
+  const { t } = useLanguage();
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [open, setOpen] = useState(false);
@@ -97,12 +99,12 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
     setImageError(undefined);
 
     if (!file.type.startsWith("image/")) {
-      setImageError("Please choose an image file.");
+      setImageError(t("Please choose an image file."));
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setImageError("Image must be 10 MB or smaller.");
+      setImageError(t("Image must be 10 MB or smaller."));
       return;
     }
 
@@ -128,7 +130,7 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
     const result = await response.json().catch(() => ({}));
 
     if (!response.ok || !result.imageUrl) {
-      throw new Error(result.message || "Image upload failed");
+      throw new Error(result.message || t("Image upload failed"));
     }
 
     return result.imageUrl as string;
@@ -137,21 +139,21 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
 
-    if (!itemName.trim()) errors.itemName = "Item name is required.";
-    if (!category) errors.category = "Please choose a category.";
-    if (!description.trim()) errors.description = "Description is required.";
+    if (!itemName.trim()) errors.itemName = t("Item name is required.");
+    if (!category) errors.category = t("Please choose a category.");
+    if (!description.trim()) errors.description = t("Description is required.");
 
     const parsedPrice = Number(price);
-    if (!price.trim()) errors.price = "Price is required.";
+    if (!price.trim()) errors.price = t("Price is required.");
     else if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
-      errors.price = "Enter a valid price greater than 0.";
+      errors.price = t("Enter a valid price greater than 0.");
     }
 
-    if (!location.trim()) errors.location = "Location is required.";
+    if (!location.trim()) errors.location = t("Location is required.");
 
     // Edit এ image optional, কিন্তু পুরনো বা নতুন যেকোনো একটি থাকতেই হবে
     if (!image && !originalImage) {
-      errors.image = "An item image is required.";
+      errors.image = t("An item image is required.");
     }
 
     return errors;
@@ -164,7 +166,7 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
     setFieldErrors(errors);
 
     if (Object.values(errors).some(Boolean) || !category) {
-      toast.error("Please fix the highlighted fields");
+      toast.error(t("Please fix the highlighted fields"));
       return;
     }
 
@@ -183,15 +185,15 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
         images: [imageUrl],
       });
 
-      toast.success("Menu item updated and sent for review.");
+      toast.success(t("Menu item updated and sent for review."));
       setOpen(false);
       router.refresh();
     } catch (error) {
       console.error("Update menu item error:", error);
       toast.error(
         error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.",
+          ? t(error.message)
+          : t("Something went wrong. Please try again."),
       );
     } finally {
       setIsSubmitting(false);
@@ -206,8 +208,8 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
             type="button"
             variant="outline"
             size="icon"
-            aria-label={`Edit ${item.itemName}`}
-            title="Edit item"
+            aria-label={t("Edit {item}", { item: item.itemName })}
+            title={t("Edit item")}
             className="shrink-0 cursor-pointer"
           >
             <Pencil />
@@ -216,19 +218,19 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
       />
       <DialogContent className="max-h-[90vh] w-full overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit menu item</DialogTitle>
+          <DialogTitle>{t("Edit menu item")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleUpdate} className="min-w-0 space-y-5" noValidate>
           {/* Item name + Category */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="item-name">Item Name</Label>
+              <Label htmlFor="item-name">{t("Item Name")}</Label>
               <Input
                 id="item-name"
                 name="itemName"
                 type="text"
-                placeholder="e.g. Margherita Classic"
+                placeholder={t("e.g. Margherita Classic")}
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 aria-invalid={!!fieldErrors.itemName}
@@ -242,7 +244,7 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
             </div>
 
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">{t("Category")}</Label>
               <Select
                 value={category}
                 onValueChange={(value) => setCategory(value as MenuCategory)}
@@ -252,12 +254,12 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
                   className="h-10 w-full"
                   aria-invalid={!!fieldErrors.category}
                 >
-                  <SelectValue placeholder="Select a category" />
+                  <SelectValue placeholder={t("Select a category")} />
                 </SelectTrigger>
                 <SelectContent>
                   {MENU_CATEGORIES.map((cat) => (
                     <SelectItem key={cat.value} value={cat.value}>
-                      {cat.label}
+                      {t(cat.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -272,11 +274,11 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
 
           {/* Description */}
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("Description")}</Label>
             <Textarea
               id="description"
               name="description"
-              placeholder="Describe the ingredients, taste, and size…"
+              placeholder={t("Describe the ingredients, taste, and size…")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={!!fieldErrors.description}
@@ -292,14 +294,14 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
           {/* Price + Location */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="price">Price ($)</Label>
+              <Label htmlFor="price">{t("Price ($)")}</Label>
               <Input
                 id="price"
                 name="price"
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="e.g. 12.99"
+                placeholder={t("e.g. 12.99")}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 aria-invalid={!!fieldErrors.price}
@@ -311,12 +313,12 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
             </div>
 
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="location">Location (area / city)</Label>
+              <Label htmlFor="location">{t("Location (area / city)")}</Label>
               <Input
                 id="location"
                 name="location"
                 type="text"
-                placeholder="e.g. Dhanmondi, Dhaka"
+                placeholder={t("e.g. Dhanmondi, Dhaka")}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 aria-invalid={!!fieldErrors.location}
@@ -332,7 +334,7 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
 
           {/* Item image (edit এ optional) */}
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="item-image">Item Image</Label>
+            <Label htmlFor="item-image">{t("Item Image")}</Label>
             <Label
               htmlFor="item-image"
               className={
@@ -346,15 +348,15 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
-                    alt="Menu item preview"
+                    alt={t("Menu item preview")}
                     className="size-14 shrink-0 rounded-md object-cover"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
-                      {image?.name ?? "Current image"}
+                      {image?.name ?? t("Current image")}
                     </span>
                     <span className="text-muted-foreground block text-xs">
-                      Click to change image
+                      {t("Click to change image")}
                     </span>
                   </span>
                   {image && (
@@ -362,8 +364,8 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Discard new image"
-                      title="Keep the current image"
+                      aria-label={t("Discard new image")}
+                      title={t("Keep the current image")}
                       onClick={(e) => {
                         e.preventDefault(); // label click এ file picker খুলবে না
                         clearNewImage();
@@ -378,7 +380,7 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
                 <>
                   <ImagePlus className="text-muted-foreground size-5" />
                   <span className="text-muted-foreground text-sm">
-                    Click to upload a JPG, PNG or WEBP
+                    {t("Click to upload a JPG, PNG or WEBP")}
                   </span>
                 </>
               )}
@@ -406,12 +408,12 @@ const MenuEditDialog = ({ item }: { item: IMenuItem }) => {
             {isSubmitting ? (
               <>
                 <Loader2 className="animate-spin" />
-                Saving...
+                {t("Saving...")}
               </>
             ) : (
               <>
                 <Save />
-                Save updates
+                {t("Save updates")}
               </>
             )}
           </Button>

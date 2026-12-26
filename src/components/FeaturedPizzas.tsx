@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCategoryLabel } from "@/config/menuCategories";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -26,6 +27,7 @@ const fadeUp: Variants = {
 };
 
 const FeaturedPizzas = ({ items }: { items: IMenuItem[] }) => {
+  const { t } = useLanguage();
   const reduce = useReducedMotion();
   const viewport = { once: true, amount: 0.2 } as const;
 
@@ -41,16 +43,18 @@ const FeaturedPizzas = ({ items }: { items: IMenuItem[] }) => {
       >
         <p className="text-primary flex items-center gap-2.5 text-xs font-bold tracking-[0.18em] uppercase">
           <Flame className="size-3.5 shrink-0" aria-hidden="true" />
-          Customer favorites
+          {t("Customer favorites")}
         </p>
 
         <h2 className="font-heading mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-          Features <span className="text-primary italic">Pizzas</span>
+          {t("Features")}{" "}
+          <span className="text-primary italic">{t("Pizzas")}</span>
         </h2>
 
         <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-          Handpicked by our community — the most loved pizzas from trusted local
-          pizzerias, fresh out of the oven and ready to order.
+          {t(
+            "Handpicked by our community — the most loved pizzas from trusted local pizzerias, fresh out of the oven and ready to order.",
+          )}
         </p>
       </motion.div>
 
@@ -89,7 +93,7 @@ const FeaturedPizzas = ({ items }: { items: IMenuItem[] }) => {
                       variant="outline"
                       className="absolute top-3 left-3 bg-background/90 text-foreground backdrop-blur-sm"
                     >
-                      {getCategoryLabel(item.category)}
+                      {t(getCategoryLabel(item.category))}
                     </Badge>
                   </div>
 
@@ -125,7 +129,7 @@ const FeaturedPizzas = ({ items }: { items: IMenuItem[] }) => {
                         "h-10 w-full bg-(image:--gradient-primary) text-white hover:opacity-90",
                       )}
                     >
-                      View Details
+                      {t("View Details")}
                       <ArrowRight aria-hidden="true" />
                     </Link>
                   </div>

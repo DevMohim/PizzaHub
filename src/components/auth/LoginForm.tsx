@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 function GoogleIcon() {
   return (
@@ -34,6 +35,7 @@ function GoogleIcon() {
 
 function LoginForm() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -47,7 +49,7 @@ function LoginForm() {
     const passwordValue = String(formData.get("password") ?? "");
 
     if (!emailValue || !passwordValue) {
-      toast.error("Please fill in all fields");
+      toast.error(t("Please fill in all fields"));
       return;
     }
 
@@ -59,15 +61,15 @@ function LoginForm() {
       });
 
       if (error || !data) {
-        toast.error(error?.message ?? "Invalid email or password");
+        toast.error(t(error?.message ?? "Invalid email or password"));
         return;
       }
 
-      toast.success("Signed in successfully!");
+      toast.success(t("Signed in successfully!"));
       router.push("/dashboard");
       router.refresh();;
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("Something went wrong. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -82,10 +84,10 @@ function LoginForm() {
         callbackURL: "/dashboard",
       });
       if (error) {
-        toast.error(error.message ?? "Google sign-in failed");
+        toast.error(t(error.message ?? "Google sign-in failed"));
       }
     } catch {
-      toast.error("Google sign-in failed. Please try again.");
+      toast.error(t("Google sign-in failed. Please try again."));
     } finally {
       setGoogleLoading(false);
     }
@@ -105,14 +107,14 @@ function LoginForm() {
         className="h-10 w-full cursor-pointer"
       >
         {googleLoading ? <Loader2 className="animate-spin" /> : <GoogleIcon />}
-        Continue with Google
+        {t("Continue with Google")}
       </Button>
 
       {/* Divider */}
       <div className="flex items-center gap-3">
         <span className="bg-border h-px flex-1" />
         <span className="text-muted-foreground text-xs">
-          or continue with email
+          {t("or continue with email")}
         </span>
         <span className="bg-border h-px flex-1" />
       </div>
@@ -120,7 +122,7 @@ function LoginForm() {
       <form onSubmit={handleLoginSubmit} className="space-y-5" noValidate>
         {/* Email */}
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("Email")}</Label>
           <Input
             id="email"
             name="email"
@@ -134,7 +136,7 @@ function LoginForm() {
 
         {/* Password */}
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("Password")}</Label>
           <div className="relative">
             <Input
               id="password"
@@ -149,7 +151,7 @@ function LoginForm() {
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("Hide password") : t("Show password")}
               onClick={() => setShowPassword((visible) => !visible)}
               className="text-muted-foreground absolute top-1/2 right-1 -translate-y-1/2"
             >
@@ -168,10 +170,10 @@ function LoginForm() {
           {loading ? (
             <>
               <Loader2 className="animate-spin" />
-              Signing in…
+              {t("Signing in…")}
             </>
           ) : (
-            "Sign In"
+            t("Sign In")
           )}
         </Button>
       </form>

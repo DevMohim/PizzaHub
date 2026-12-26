@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import NewMenuItemForm from "@/components/vendor/NewMenuItemForm";
+import T from "@/components/i18n/T";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 import { getMyProfile } from "@/lib/api/users";
 import { getMenuItemsByEmail } from "@/lib/api/menuItems";
@@ -38,11 +39,10 @@ const NewMenuItemPage = async () => {
     <div className="w-full px-4 py-8 md:px-6">
       <div className="mb-6">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-          Add Menu Item
+          <T k="Add Menu Item" />
         </h1>
         <p className="text-muted-foreground mt-1.5 text-sm">
-          Create a new pizza listing. Items are reviewed by an admin before they
-          appear on the menu.
+          <T k="Create a new pizza listing. Items are reviewed by an admin before they appear on the menu." />
         </p>
       </div>
 

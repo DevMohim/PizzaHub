@@ -27,6 +27,7 @@ import {
   ProgressTrack,
 } from "@/components/ui/progress";
 import StatusCapsule from "@/components/shared/StatusCapsule";
+import T from "@/components/i18n/T";
 import { getOrderStatusStyle } from "@/config/orderStatus";
 import { cn } from "@/lib/utils";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
@@ -107,11 +108,14 @@ export default async function CustomerOverviewPage() {
           </Avatar>
           <div>
             <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-              Welcome back, {firstName} 👋
+              <T
+                k="Welcome back, {firstName} 👋"
+                vars={{ firstName }}
+              />
             </h1>
             <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-sm">
               <UserRound className="size-3.5" aria-hidden="true" />
-              Customer
+              <T k="Customer" />
               <span aria-hidden="true">·</span>
               {profile.email}
             </p>
@@ -125,7 +129,7 @@ export default async function CustomerOverviewPage() {
             "h-10 shrink-0 bg-(image:--gradient-primary) text-white hover:opacity-90",
           )}
         >
-          Browse Menu
+          <T k="Browse Menu" />
           <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>
@@ -153,7 +157,7 @@ export default async function CustomerOverviewPage() {
                 </span>
               </div>
               <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
-                {stat.label}
+                <T k={stat.label} />
               </p>
             </Card>
           );
@@ -165,14 +169,18 @@ export default async function CustomerOverviewPage() {
         {/* Recent orders */}
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle className="font-heading">Recent Orders</CardTitle>
-            <CardDescription>Your latest pizza orders</CardDescription>
+            <CardTitle className="font-heading">
+              <T k="Recent Orders" />
+            </CardTitle>
+            <CardDescription>
+              <T k="Your latest pizza orders" />
+            </CardDescription>
             <CardAction>
               <Link
                 href="/dashboard/customer/orders"
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                View all
+                <T k="View all" />
                 <ArrowUpRight aria-hidden="true" />
               </Link>
             </CardAction>
@@ -191,10 +199,10 @@ export default async function CustomerOverviewPage() {
                 </span>
                 <div className="space-y-1">
                   <p className="font-heading text-sm font-semibold">
-                    No orders yet
+                    <T k="No orders yet" />
                   </p>
                   <p className="text-muted-foreground text-sm">
-                    Browse the menu and place your first pizza order.
+                    <T k="Browse the menu and place your first pizza order." />
                   </p>
                 </div>
                 <Link
@@ -204,7 +212,7 @@ export default async function CustomerOverviewPage() {
                     "h-10 bg-(image:--gradient-primary) text-white hover:opacity-90",
                   )}
                 >
-                  Browse Menu
+                  <T k="Browse Menu" />
                 </Link>
               </div>
             )}
@@ -227,12 +235,14 @@ export default async function CustomerOverviewPage() {
                   className="text-muted-foreground bg-muted"
                 >
                   <UserRound aria-hidden="true" />
-                  Customer
+                  <T k="Customer" />
                 </Badge>
               </CardAction>
-              <CardTitle className="font-heading">My Profile</CardTitle>
+              <CardTitle className="font-heading">
+                <T k="My Profile" />
+              </CardTitle>
               <CardDescription>
-                Your account details and quick actions.
+                <T k="Your account details and quick actions." />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -263,7 +273,7 @@ export default async function CustomerOverviewPage() {
                 )}
               >
                 <UserRound aria-hidden="true" />
-                Profile Settings
+                <T k="Profile Settings" />
               </Link>
             </CardContent>
           </Card>
@@ -271,9 +281,11 @@ export default async function CustomerOverviewPage() {
           {/* Order breakdown */}
           <Card>
             <CardHeader>
-              <CardTitle className="font-heading">Order Breakdown</CardTitle>
+              <CardTitle className="font-heading">
+                <T k="Order Breakdown" />
+              </CardTitle>
               <CardDescription>
-                How your orders are distributed across statuses.
+                <T k="How your orders are distributed across statuses." />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -293,7 +305,9 @@ export default async function CustomerOverviewPage() {
                 return (
                   <div key={row.label} className="space-y-1.5">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">{row.label}</span>
+                      <span className="text-muted-foreground">
+                        <T k={row.label} />
+                      </span>
                       <span className="font-medium">
                         {row.value}
                         <span className="text-muted-foreground ml-1 text-xs">
@@ -350,7 +364,10 @@ const RecentOrderRow = ({ order }: { order: IOrder }) => {
           </span>
           <span className="flex items-center gap-1">
             <Clock className="size-3.5" aria-hidden="true" />
-            Requested {formatDate(order.createdAt)}
+            <T
+              k="Requested {date}"
+              vars={{ date: formatDate(order.createdAt) }}
+            />
           </span>
         </div>
       </div>
